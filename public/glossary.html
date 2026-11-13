@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Glossary · VeriDex Product Studio</title>
+  <link rel="stylesheet" href="/theme/theme.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="topbar">
+    <div class="top-left">
+      <button class="hamburger" onclick="document.getElementById('sidebar').classList.toggle('open')" aria-label="Toggle navigation">☰</button>
+      <div class="brand">Veri<em>Dex</em></div>
+      <div class="portal">PRODUCT STUDIO</div>
+    </div>
+    <div class="top-right">
+      <span class="notif">?</span>
+      <div class="avatar">YS</div>
+      <span class="account">Yash Gaur · Admin</span>
+    </div>
+  </header>
+
+  <div class="app">
+    <nav class="sidebar" id="sidebar" aria-label="Product Studio">
+      <div class="nav-heading">Product Studio</div>
+      <a class="nav-item" href="/"><span class="nav-icon">▦</span><span class="nav-label">Product Catalogue</span></a>
+      <a class="nav-item" href="/coverage.html"><span class="nav-icon">◇</span><span class="nav-label">Coverage</span></a>
+      <a class="nav-item" href="/class-of-business.html"><span class="nav-icon">≋</span><span class="nav-label">Class of Business</span></a>
+      <a class="nav-item" href="/distribution.html"><span class="nav-icon">⇄</span><span class="nav-label">Distribution</span></a>
+      <a class="nav-item" href="/acord.html"><span class="nav-icon">▤</span><span class="nav-label">Acord</span></a>
+      <a class="nav-item" href="/audit-log.html"><span class="nav-icon">☰</span><span class="nav-label">Audit Log</span></a>
+      <a class="nav-item selected" href="/glossary.html" aria-current="page"><span class="nav-icon">Ⓐ</span><span class="nav-label">Glossary</span></a>
+    </nav>
+
+    <main id="main">
+      <div class="breadcrumb">Product Studio / Glossary</div>
+
+      <div class="page-header">
+        <div>
+          <div class="section-meta">Product Studio</div>
+          <h1>Glossary</h1>
+          <p class="muted">Plain-language meanings of the insurance and Product Studio terms you meet while building and rating a product.</p>
+        </div>
+      </div>
+
+      <section class="card">
+        <div class="section-meta">Product Studio</div>
+        <h2>Terms</h2>
+
+        <div class="toolbar field-group">
+          <input class="search-box" id="q" type="search" placeholder="Search terms…" autocomplete="off" aria-label="Search glossary">
+          <select class="search-box" id="fCat" aria-label="Filter by category"><option value="">All categories</option></select>
+        </div>
+        <p class="muted" id="count"></p>
+
+        <div class="tbl-wrap">
+          <table>
+            <thead><tr><th>Term</th><th>Category</th><th>Meaning</th></tr></thead>
+            <tbody id="rows"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <div class="footer"><span>VeriDex Product Studio · Glossary</span><span>Configuration workspace</span></div>
+    </main>
+  </div>
+
+  <script type="module" src="/js/role.js"></script>
+  <script type="module" src="/js/glossary.js"></script>
+</body>
+</html>

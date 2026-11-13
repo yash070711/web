@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Audit Log · VeriDex Product Studio</title>
+  <link rel="stylesheet" href="/theme/theme.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="topbar">
+    <div class="top-left">
+      <button class="hamburger" onclick="document.getElementById('sidebar').classList.toggle('open')" aria-label="Toggle navigation">☰</button>
+      <div class="brand">Veri<em>Dex</em></div>
+      <div class="portal">PRODUCT STUDIO</div>
+    </div>
+    <div class="top-right">
+      <span class="notif">?</span>
+      <div class="avatar">YS</div>
+      <span class="account">Yash Gaur · Admin</span>
+    </div>
+  </header>
+
+  <div class="app">
+    <nav class="sidebar" id="sidebar" aria-label="Product Studio">
+      <div class="nav-heading">Product Studio</div>
+      <a class="nav-item" href="/"><span class="nav-icon">▦</span><span class="nav-label">Product Catalogue</span></a>
+      <a class="nav-item" href="/coverage.html"><span class="nav-icon">◇</span><span class="nav-label">Coverage</span></a>
+      <a class="nav-item" href="/class-of-business.html"><span class="nav-icon">≋</span><span class="nav-label">Class of Business</span></a>
+      <a class="nav-item" href="/distribution.html"><span class="nav-icon">⇄</span><span class="nav-label">Distribution</span></a>
+      <a class="nav-item" href="/acord.html"><span class="nav-icon">▤</span><span class="nav-label">Acord</span></a>
+      <a class="nav-item selected" href="/audit-log.html" aria-current="page"><span class="nav-icon">☰</span><span class="nav-label">Audit Log</span></a>
+      <a class="nav-item" href="/glossary.html"><span class="nav-icon">Ⓐ</span><span class="nav-label">Glossary</span></a>
+    </nav>
+
+    <main id="main">
+      <div class="breadcrumb">Product Studio / Audit Log</div>
+
+      <div class="page-header">
+        <div>
+          <div class="section-meta">Product Studio</div>
+          <h1>Audit Log</h1>
+          <p class="muted">A record of every record created, changed or deleted in the studio: what happened, to which record, and who did it.</p>
+        </div>
+      </div>
+
+      <section class="metrics">
+        <div class="card"><div class="rep-label">Total Events</div><div class="metric-num" id="mTotal">—</div></div>
+        <div class="card"><div class="rep-label">Created</div><div class="metric-num" id="mCreate">—</div></div>
+        <div class="card"><div class="rep-label">Updated</div><div class="metric-num" id="mUpdate">—</div></div>
+        <div class="card"><div class="rep-label">Deleted</div><div class="metric-num" id="mDelete">—</div></div>
+      </section>
+
+      <section class="card">
+        <div class="section-meta">Product Studio</div>
+        <h2>Activity</h2>
+
+        <div class="toolbar field-group">
+          <input class="search-box" id="q" type="search" placeholder="Search by record, field or person…" autocomplete="off" aria-label="Search audit log">
+          <select class="search-box" id="fAction" aria-label="Filter by action">
+            <option value="">All actions</option>
+            <option value="create">Created</option>
+            <option value="update">Updated</option>
+            <option value="delete">Deleted</option>
+          </select>
+          <select class="search-box" id="fArea" aria-label="Filter by area"><option value="">All areas</option></select>
+        </div>
+
+        <div class="tbl-wrap">
+          <table>
+            <thead>
+              <tr><th>When</th><th>Action</th><th>Area</th><th>Record</th><th>Fields changed</th><th>By</th></tr>
+            </thead>
+            <tbody id="rows"></tbody>
+          </table>
+        </div>
+
+        <div class="pagination">
+          <span id="pagerInfo">—</span>
+          <span class="actions" id="pagerControls"></span>
+        </div>
+      </section>
+
+      <div class="footer"><span>VeriDex Product Studio · Audit Log</span><span>Configuration workspace</span></div>
+    </main>
+  </div>
+
+  <script type="module" src="/js/role.js"></script>
+  <script type="module" src="/js/audit-log.js"></script>
+</body>
+</html>

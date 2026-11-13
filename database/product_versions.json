@@ -445,7 +445,7 @@
                   }
                 },
                 "formula": {
-                  "expression": ""
+                  "expression": "BaseRate * ARE_YOU_A_GOOD_PERSON * LIABILITY_CSL * ARE_YOU_A_GOOD_PERSON_PO * POLICY_TYPE_YEARS_IN_BUS * AccountFactor"
                 },
                 "formsSeeded": true,
                 "formUses": {
@@ -482,7 +482,8 @@
                       ]
                     }
                   ]
-                }
+                },
+                "documents": []
               },
               {
                 "id": "5f07f65c-419f-4d52-a791-e5813fb999b0",
@@ -966,7 +967,8 @@
                       ]
                     }
                   ]
-                }
+                },
+                "documents": []
               }
             ]
           }
@@ -977,7 +979,7 @@
       "excludedStates": []
     },
     "createdAt": "2026-10-27T11:02:30.882Z",
-    "updatedAt": "2026-10-28T07:01:04.322Z",
+    "updatedAt": "2026-11-03T12:34:59.556Z",
     "publishedAt": null,
     "releaseId": null,
     "id": "8e96effd-ca9e-4cb7-8b40-db433e0b89f8",

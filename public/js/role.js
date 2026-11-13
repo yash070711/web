@@ -7,7 +7,7 @@ import { api } from './api.js';
 const KEY = 'ps.role';
 const CARRIER = { role: 'Carrier', name: 'Yash Gaur', label: 'Carrier · Yash Gaur · Admin' };
 // Pages an MGU may open.
-const MGU_PAGES = ['/', '/index.html', '/coverage-config.html', '/distribution.html'];
+const MGU_PAGES = ['/', '/index.html', '/coverage-config.html', '/distribution.html', '/glossary.html'];
 
 export const getRole = () => {
   try {
@@ -56,7 +56,7 @@ const init = () => {
     // Keep an MGU out of the carrier's pages and menus.
     if (!MGU_PAGES.includes(location.pathname)) location.replace('/');
     document.querySelectorAll('.sidebar .nav-item').forEach((a) => {
-      if (!['/', '/distribution.html'].includes(a.getAttribute('href'))) a.hidden = true;
+      if (!['/', '/distribution.html', '/glossary.html'].includes(a.getAttribute('href'))) a.hidden = true;
     });
   }
   return mount(role);

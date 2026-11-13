@@ -50,11 +50,58 @@ const send = (res, status, body) => {
   res.end(body === undefined ? '' : JSON.stringify(body));
 };
 
+// ---- Audit log: every create / update / delete through the API is recorded in database/audit_logs.json ----
+const AUDIT = 'audit_logs';
+const AUDIT_SKIP = new Set([AUDIT, 'glossary']);
+let auditQueue = Promise.resolve(); // serialised so concurrent requests don't overwrite each other's entries
+
+const labelOf = (item) => item?.name ?? item?.label ?? item?.title ?? item?.version ?? item?.id ?? '';
+const changedKeys = (before, after) =>
+  [...new Set([...Object.keys(before ?? {}), ...Object.keys(after ?? {})])].filter(
+    (k) => JSON.stringify(before?.[k]) !== JSON.stringify(after?.[k]),
+  );
+
+function actorOf(req) {
+  try {
+    return JSON.parse(decodeURIComponent(req.headers['x-actor'] ?? ''));
+  } catch {
+    return {};
+  }
+}
+
+function audit(req, action, collection, before, after) {
+  const changes = action === 'update' ? changedKeys(before, after) : [];
+  if (action === 'update' && !changes.length) return;
+  const actor = actorOf(req);
+  const record = after ?? before;
+  const entry = {
+    id: randomUUID(),
+    at: new Date().toISOString(),
+    action,
+    collection,
+    recordId: record.id,
+    recordLabel: String(labelOf(record)),
+    changes,
+    actor: String(actor.name ?? 'Unknown'),
+    role: String(actor.role ?? 'Unknown'),
+  };
+  auditQueue = auditQueue
+    .then(async () => {
+      const file = dbFile(AUDIT);
+      const logs = (await readCollection(file)) ?? [];
+      logs.push(entry);
+      await writeCollection(file, logs);
+    })
+    .catch((e) => console.error('Audit log write failed', e));
+}
+
 // ---- API: /api/:collection[/:id] ----
 async function handleApi(req, res, segments) {
   const [name, id] = segments;
   const file = name && dbFile(name);
   if (!file) return send(res, 404, { error: 'Unknown collection' });
+  if (name === AUDIT && req.method !== 'GET') return send(res, 405, { error: 'The audit log is read only' });
+  const track = !AUDIT_SKIP.has(name);
 
   const items = await readCollection(file);
   if (!items) return send(res, 404, { error: 'Unknown collection' });
@@ -70,6 +117,7 @@ async function handleApi(req, res, segments) {
       const item = { ...(await readBody(req)), id: randomUUID() };
       items.push(item);
       await writeCollection(file, items);
+      if (track) audit(req, 'create', name, null, item);
       return send(res, 201, item);
     }
 
@@ -77,15 +125,18 @@ async function handleApi(req, res, segments) {
     case 'PATCH': {
       if (index < 0) return send(res, 404, { error: 'Not found' });
       const body = await readBody(req);
+      const before = items[index];
       items[index] = req.method === 'PUT' ? { ...body, id: items[index].id } : { ...items[index], ...body, id: items[index].id };
       await writeCollection(file, items);
+      if (track) audit(req, 'update', name, before, items[index]);
       return send(res, 200, items[index]);
     }
 
     case 'DELETE':
       if (index < 0) return send(res, 404, { error: 'Not found' });
-      items.splice(index, 1);
+      const [removed] = items.splice(index, 1);
       await writeCollection(file, items);
+      if (track) audit(req, 'delete', name, removed, null);
       return send(res, 204);
 
     default:

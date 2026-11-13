@@ -1,0 +1,29 @@
+[
+  {
+    "id": "bc500424-f6c8-4e8a-91ba-6bb584e50550",
+    "at": "2026-11-03T12:34:38.454Z",
+    "action": "update",
+    "collection": "product_versions",
+    "recordId": "8e96effd-ca9e-4cb7-8b40-db433e0b89f8",
+    "recordLabel": "2026.01",
+    "changes": [
+      "updatedAt"
+    ],
+    "actor": "Yash Gaur",
+    "role": "Carrier"
+  },
+  {
+    "id": "3e6161d8-ff5b-466e-bc6d-063dfdd5cd2a",
+    "at": "2026-11-03T12:34:59.572Z",
+    "action": "update",
+    "collection": "product_versions",
+    "recordId": "8e96effd-ca9e-4cb7-8b40-db433e0b89f8",
+    "recordLabel": "2026.01",
+    "changes": [
+      "components",
+      "updatedAt"
+    ],
+    "actor": "Yash Gaur",
+    "role": "Carrier"
+  }
+]

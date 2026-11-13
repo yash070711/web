@@ -1,6 +1,17 @@
+// Who is acting, sent with every request so the server can write the audit log. Read straight from storage to avoid importing role.js.
+const actor = () => {
+  try {
+    const r = JSON.parse(localStorage.getItem('ps.role'));
+    if (r?.role === 'MGU' && r.orgId) return { role: 'MGU', name: r.orgName };
+  } catch {
+    // Storage blocked or corrupt: treat as the carrier.
+  }
+  return { role: 'Carrier', name: 'Yash Gaur' };
+};
+
 const request = async (url, options = {}) => {
   const res = await fetch(url, {
-    headers: { 'Content-Type': 'application/json' },
+    headers: { 'Content-Type': 'application/json', 'X-Actor': encodeURIComponent(JSON.stringify(actor())) },
     ...options,
     body: options.body && JSON.stringify(options.body),
   });
