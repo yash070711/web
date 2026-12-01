@@ -438,6 +438,17 @@ export const remapQuestionRefs = (components, accountFactor, idMap, comboFactors
   (comboFactors ?? []).forEach((f) => (f.dimensions ?? []).forEach((d) => d.source && (d.source = remap(d.source))));
 };
 
+// A version's setup, copied for a new version or a cloned product: nothing in the copy shares ids with the source
+// where references could cross, and everything that points at a product question follows its new id.
+export const copyVersionContent = (from) => {
+  const questions = cloneQuestions(from.questions);
+  const components = cloneComponents(from.components ?? []);
+  const accountFactor = clone(from.accountFactor ?? null);
+  const comboFactors = clone(from.comboFactors ?? []);
+  remapQuestionRefs(components, accountFactor, new Map((from.questions ?? []).map((q, i) => [q.id, questions[i].id])), comboFactors);
+  return { components, questions, territories: clone(from.territories ?? []), accountFactor, comboFactors };
+};
+
 // Start a new draft from a version's content. Returns the existing draft instead if one is already open.
 export const startNextVersion = async (api, productId, versions, from) => {
   const own = versions.filter((v) => v.productRef === productId);
@@ -445,20 +456,11 @@ export const startNextVersion = async (api, productId, versions, from) => {
   if (draft) return { version: draft, existing: true };
   const latest = [...own].sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt)))[0] ?? from;
   const now = new Date().toISOString();
-  const questions = cloneQuestions(from.questions);
-  const components = cloneComponents(from.components);
-  const accountFactor = clone(from.accountFactor ?? null);
-  const comboFactors = clone(from.comboFactors ?? []);
-  remapQuestionRefs(components, accountFactor, new Map((from.questions ?? []).map((q, i) => [q.id, questions[i].id])), comboFactors);
   const version = await api('product_versions').create({
     productRef: productId,
     label: nextLabel(latest.label),
     status: 'Draft',
-    components,
-    questions,
-    territories: clone(from.territories ?? []),
-    accountFactor,
-    comboFactors,
+    ...copyVersionContent(from),
     jurisdiction: clone(from.jurisdiction ?? { excludedStates: [] }),
     createdAt: now,
     updatedAt: now,

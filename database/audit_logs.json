@@ -342,5 +342,381 @@
     ],
     "actor": "Admin",
     "role": "Carrier"
+  },
+  {
+    "id": "afc757fe-9e29-4fb0-8fa1-c3d7c26ea02e",
+    "at": "2026-12-01T11:03:13.894Z",
+    "action": "create",
+    "collection": "products",
+    "recordId": "f7a21445-f99b-4e77-93ee-79cd7fb4411c",
+    "recordLabel": "Commercial Trucking Insurance (Copy)",
+    "changes": [],
+    "actor": "Admin",
+    "role": "Carrier"
+  },
+  {
+    "id": "2229910f-669a-4c53-8c13-88bba4e58491",
+    "at": "2026-12-01T11:03:14.207Z",
+    "action": "create",
+    "collection": "product_versions",
+    "recordId": "cdd0a4e7-38ee-46c9-9cba-ed8612f1eacc",
+    "recordLabel": "2026.01",
+    "changes": [],
+    "actor": "Admin",
+    "role": "Carrier"
+  },
+  {
+    "id": "33dad44c-0c34-4fbd-8053-df267d1fa24e",
+    "at": "2026-12-01T11:03:23.245Z",
+    "action": "delete",
+    "collection": "product_versions",
+    "recordId": "cdd0a4e7-38ee-46c9-9cba-ed8612f1eacc",
+    "recordLabel": "2026.01",
+    "changes": [],
+    "actor": "Admin",
+    "role": "Carrier"
+  },
+  {
+    "id": "7dda84d5-707b-4332-a229-3ff6219aad34",
+    "at": "2026-12-01T11:03:23.255Z",
+    "action": "delete",
+    "collection": "products",
+    "recordId": "f7a21445-f99b-4e77-93ee-79cd7fb4411c",
+    "recordLabel": "Commercial Trucking Insurance (Copy)",
+    "changes": [],
+    "actor": "Admin",
+    "role": "Carrier"
+  },
+  {
+    "id": "9e353a19-c551-4de7-9017-894f54aa57da",
+    "at": "2026-12-01T11:03:36.464Z",
+    "action": "delete",
+    "collection": "distributions",
+    "recordId": "7a064a87-f259-4b98-8779-547ab5a06671",
+    "recordLabel": "[object Object]",
+    "changes": [],
+    "actor": "Admin",
+    "role": "Carrier"
+  },
+  {
+    "id": "88e833a9-7fa5-4edd-ac30-efd422d0433d",
+    "at": "2026-12-01T11:03:36.474Z",
+    "action": "delete",
+    "collection": "distributed_versions",
+    "recordId": "46bcdd8f-2f1f-48a1-92c4-0f090ed87b13",
+    "recordLabel": "tEST",
+    "changes": [],
+    "actor": "Admin",
+    "role": "Carrier"
+  },
+  {
+    "id": "538643e6-5d79-44d6-97d1-945c5aecf43b",
+    "at": "2026-12-01T11:03:44.572Z",
+    "action": "delete",
+    "collection": "product_versions",
+    "recordId": "1f60a001-71bc-4f36-8824-d707d354059f",
+    "recordLabel": "2026.01",
+    "changes": [],
+    "actor": "Admin",
+    "role": "Carrier"
+  },
+  {
+    "id": "f0df9dda-60cd-42cd-80d5-9c3e8cf9b091",
+    "at": "2026-12-01T11:03:44.708Z",
+    "action": "delete",
+    "collection": "product_releases",
+    "recordId": "61c4c0b1-da8c-44b4-a1c2-fc641eb0f835",
+    "recordLabel": "2026.01",
+    "changes": [],
+    "actor": "Admin",
+    "role": "Carrier"
+  },
+  {
+    "id": "925af4bb-3681-4cdc-afc6-1cecda1c95b6",
+    "at": "2026-12-01T11:03:44.719Z",
+    "action": "delete",
+    "collection": "products",
+    "recordId": "e35a8e04-be22-477d-b846-84dbaf453edf",
+    "recordLabel": "tEST",
+    "changes": [],
+    "actor": "Admin",
+    "role": "Carrier"
+  },
+  {
+    "id": "aa7f3ef1-0303-44ef-bb85-7f9f774bcfdc",
+    "at": "2026-12-01T11:16:55.931Z",
+    "action": "create",
+    "collection": "products",
+    "recordId": "2013e093-c187-48b7-9251-7c1893b486d8",
+    "recordLabel": "483 digital trucking",
+    "changes": [],
+    "actor": "Admin",
+    "role": "Carrier"
+  },
+  {
+    "id": "e451f031-edd6-4665-86d7-144ae2a40130",
+    "at": "2026-12-01T11:16:56.084Z",
+    "action": "create",
+    "collection": "product_versions",
+    "recordId": "90ef61d5-582a-4f1d-9841-1ee4f94e4c65",
+    "recordLabel": "2026.01",
+    "changes": [],
+    "actor": "Admin",
+    "role": "Carrier"
+  },
+  {
+    "id": "a1cb02a8-eb8d-4ef5-8179-fbf32846a8d2",
+    "at": "2026-12-01T11:17:12.329Z",
+    "action": "update",
+    "collection": "product_versions",
+    "recordId": "90ef61d5-582a-4f1d-9841-1ee4f94e4c65",
+    "recordLabel": "2026.01",
+    "changes": [
+      "updatedAt"
+    ],
+    "actor": "Admin",
+    "role": "Carrier"
+  },
+  {
+    "id": "48fdd8fe-c068-4f91-9935-8ac1de394974",
+    "at": "2026-12-01T11:17:42.460Z",
+    "action": "create",
+    "collection": "product_releases",
+    "recordId": "e7bf3640-6f2e-46fb-813f-c05d06608fd0",
+    "recordLabel": "2026.01",
+    "changes": [],
+    "actor": "Admin",
+    "role": "Carrier"
+  },
+  {
+    "id": "acd4c0d4-aea9-4ce5-abc3-83819c1411cd",
+    "at": "2026-12-01T11:17:42.575Z",
+    "action": "update",
+    "collection": "product_versions",
+    "recordId": "90ef61d5-582a-4f1d-9841-1ee4f94e4c65",
+    "recordLabel": "2026.01",
+    "changes": [
+      "status",
+      "updatedAt",
+      "publishedAt",
+      "releaseId",
+      "questions",
+      "territories",
+      "comboFactors"
+    ],
+    "actor": "Admin",
+    "role": "Carrier"
+  },
+  {
+    "id": "de1c0006-6396-4ef4-bdb6-7dc7482967f3",
+    "at": "2026-12-01T11:17:42.581Z",
+    "action": "update",
+    "collection": "products",
+    "recordId": "2013e093-c187-48b7-9251-7c1893b486d8",
+    "recordLabel": "483 digital trucking",
+    "changes": [
+      "status",
+      "effectiveDate",
+      "activeVersionId"
+    ],
+    "actor": "Admin",
+    "role": "Carrier"
+  },
+  {
+    "id": "3507679c-2feb-401e-afe1-15cf48134e4d",
+    "at": "2026-12-01T11:18:40.428Z",
+    "action": "create",
+    "collection": "product_versions",
+    "recordId": "9ff4e12c-6574-4e75-8893-3b130d36ee4b",
+    "recordLabel": "2026.02",
+    "changes": [],
+    "actor": "Admin",
+    "role": "Carrier"
+  },
+  {
+    "id": "8da98701-2f36-4104-b8d6-ed46b89c7262",
+    "at": "2026-12-01T11:25:26.289Z",
+    "action": "create",
+    "collection": "distributed_versions",
+    "recordId": "f978c930-2f78-4e69-970a-43af4517c1b3",
+    "recordLabel": "483 digital trucking",
+    "changes": [],
+    "actor": "Admin",
+    "role": "Carrier"
+  },
+  {
+    "id": "aaba02cb-76b6-4f0c-8669-c94992d49dd6",
+    "at": "2026-12-01T11:25:26.296Z",
+    "action": "create",
+    "collection": "distributions",
+    "recordId": "8196eb3d-0f86-41af-bead-3ba980f424f0",
+    "recordLabel": "[object Object]",
+    "changes": [],
+    "actor": "Admin",
+    "role": "Carrier"
+  },
+  {
+    "id": "e0a9d279-15df-434c-80f8-dc630ca4d7c6",
+    "at": "2026-12-01T11:34:44.588Z",
+    "action": "create",
+    "collection": "class_of_business",
+    "recordId": "de023d4d-4254-4cda-98a3-57e3d59a6abd",
+    "recordLabel": "Cars",
+    "changes": [],
+    "actor": "Admin",
+    "role": "Carrier"
+  },
+  {
+    "id": "acb872ea-2336-4791-b32c-0370e4331024",
+    "at": "2026-12-01T11:34:52.154Z",
+    "action": "create",
+    "collection": "class_of_business",
+    "recordId": "610feabe-f099-4332-9771-52f4f15582c1",
+    "recordLabel": "Building",
+    "changes": [],
+    "actor": "Admin",
+    "role": "Carrier"
+  },
+  {
+    "id": "fb926707-0d24-4855-8a22-324ba8a5ebf8",
+    "at": "2026-12-01T11:34:58.247Z",
+    "action": "create",
+    "collection": "class_of_business",
+    "recordId": "baca25ef-8006-4cef-bbd2-93ba85642f09",
+    "recordLabel": "Truck",
+    "changes": [],
+    "actor": "Admin",
+    "role": "Carrier"
+  },
+  {
+    "id": "5861173e-c4a7-4572-acf8-67ebe3da9be2",
+    "at": "2026-12-01T11:35:03.953Z",
+    "action": "delete",
+    "collection": "class_of_business",
+    "recordId": "baca25ef-8006-4cef-bbd2-93ba85642f09",
+    "recordLabel": "Truck",
+    "changes": [],
+    "actor": "Admin",
+    "role": "Carrier"
+  },
+  {
+    "id": "15eec519-a069-4a68-be50-81c1568d60a8",
+    "at": "2026-12-01T11:35:06.962Z",
+    "action": "update",
+    "collection": "class_of_business",
+    "recordId": "487ca42b-fcb6-467a-8716-978d5abc1db9",
+    "recordLabel": "Truck",
+    "changes": [
+      "name"
+    ],
+    "actor": "Admin",
+    "role": "Carrier"
+  },
+  {
+    "id": "aa69eae7-78e6-414b-934b-493726441ec3",
+    "at": "2026-12-01T11:35:28.719Z",
+    "action": "create",
+    "collection": "class_of_business",
+    "recordId": "72366e6c-b1ae-46e3-8e60-1327ea6dd8e6",
+    "recordLabel": "Ambulance",
+    "changes": [],
+    "actor": "Admin",
+    "role": "Carrier"
+  },
+  {
+    "id": "1af65c1c-cb6b-456a-a509-3efcd84f6129",
+    "at": "2026-12-01T12:22:56.109Z",
+    "action": "update",
+    "collection": "product_versions",
+    "recordId": "2cc8076b-ecf3-4d3b-8805-cb36c87f6ebb",
+    "recordLabel": "2026.02",
+    "changes": [
+      "components",
+      "updatedAt"
+    ],
+    "actor": "Admin",
+    "role": "Carrier"
+  },
+  {
+    "id": "455e5d39-b87d-4c5c-abf0-e862db81f632",
+    "at": "2026-12-01T12:27:52.957Z",
+    "action": "update",
+    "collection": "product_versions",
+    "recordId": "2cc8076b-ecf3-4d3b-8805-cb36c87f6ebb",
+    "recordLabel": "2026.02",
+    "changes": [
+      "components",
+      "updatedAt"
+    ],
+    "actor": "Admin",
+    "role": "Carrier"
+  },
+  {
+    "id": "ec18f8cd-e17d-4741-b9f8-2c9a98bff02c",
+    "at": "2026-12-01T12:30:17.037Z",
+    "action": "update",
+    "collection": "product_versions",
+    "recordId": "2cc8076b-ecf3-4d3b-8805-cb36c87f6ebb",
+    "recordLabel": "2026.02",
+    "changes": [
+      "components",
+      "updatedAt"
+    ],
+    "actor": "Admin",
+    "role": "Carrier"
+  },
+  {
+    "id": "70d176e6-fbdf-46de-8c7e-610c7cf99b77",
+    "at": "2026-12-01T12:33:29.087Z",
+    "action": "update",
+    "collection": "product_versions",
+    "recordId": "2cc8076b-ecf3-4d3b-8805-cb36c87f6ebb",
+    "recordLabel": "2026.02",
+    "changes": [
+      "updatedAt"
+    ],
+    "actor": "Admin",
+    "role": "Carrier"
+  },
+  {
+    "id": "07f60b69-24c2-4024-92af-36889a44279b",
+    "at": "2026-12-01T12:37:02.093Z",
+    "action": "create",
+    "collection": "product_releases",
+    "recordId": "fd4f104d-e516-4256-9d83-44cb3d55c3d7",
+    "recordLabel": "2026.02",
+    "changes": [],
+    "actor": "Admin",
+    "role": "Carrier"
+  },
+  {
+    "id": "209b3c5c-11b9-4c06-8781-535eee6f0a73",
+    "at": "2026-12-01T12:37:02.316Z",
+    "action": "update",
+    "collection": "product_versions",
+    "recordId": "2cc8076b-ecf3-4d3b-8805-cb36c87f6ebb",
+    "recordLabel": "2026.02",
+    "changes": [
+      "status",
+      "updatedAt",
+      "publishedAt",
+      "releaseId"
+    ],
+    "actor": "Admin",
+    "role": "Carrier"
+  },
+  {
+    "id": "7faad177-e939-494e-8893-a1657894def8",
+    "at": "2026-12-01T12:37:02.356Z",
+    "action": "update",
+    "collection": "products",
+    "recordId": "6df60a2a-d1da-4fbf-9f36-1b03b3eaed6f",
+    "recordLabel": "Commercial Trucking Insurance",
+    "changes": [
+      "version",
+      "activeVersionId"
+    ],
+    "actor": "Admin",
+    "role": "Carrier"
   }
 ]

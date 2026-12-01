@@ -1,11 +1,32 @@
 [
   {
-    "name": "Trucking",
+    "name": "Truck",
     "description": "Commercial trucking operations hauling freight for hire or for the insured's own goods.",
     "forms": [],
     "universalClass": {
       "name": "Trucking"
     },
     "id": "487ca42b-fcb6-467a-8716-978d5abc1db9"
+  },
+  {
+    "name": "Cars",
+    "description": "",
+    "forms": [],
+    "universalClass": null,
+    "id": "de023d4d-4254-4cda-98a3-57e3d59a6abd"
+  },
+  {
+    "name": "Building",
+    "description": "",
+    "forms": [],
+    "universalClass": null,
+    "id": "610feabe-f099-4332-9771-52f4f15582c1"
+  },
+  {
+    "name": "Ambulance",
+    "description": "",
+    "forms": [],
+    "universalClass": null,
+    "id": "72366e6c-b1ae-46e3-8e60-1327ea6dd8e6"
   }
 ]

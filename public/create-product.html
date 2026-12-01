@@ -35,13 +35,13 @@
     </nav>
 
     <main id="main">
-      <div class="breadcrumb"><a href="/">Product Catalogue</a> / Create Product</div>
+      <div class="breadcrumb"><a href="/">Product Catalogue</a> / <span id="crumb">Create Product</span></div>
 
       <div class="page-header">
         <div>
           <div class="section-meta">Product Studio</div>
-          <h1>Create insurance product</h1>
-          <p class="muted">Define the product, its carrier, arrangement and states. You will configure components and coverages in the first version next.</p>
+          <h1 id="pageTitle">Create insurance product</h1>
+          <p class="muted" id="pageHint">Define the product, its carrier, arrangement and states. You will configure components and coverages in the first version next.</p>
         </div>
         <span class="badge">Draft</span>
       </div>
@@ -51,8 +51,13 @@
 
         <section class="card">
           <div class="step active"><i>1</i><strong>Product details</strong></div>
-          <p class="muted">Identify the product. Components, coverages and configuration are added in the version editor next.</p>
+          <p class="muted" id="detailsHint">Identify the product. Components, coverages and configuration are added in the version editor next.</p>
           <div class="fields">
+            <div class="field full" id="sourceField" hidden>
+              <label for="source">Copy the setup from version *</label>
+              <select class="search-box" id="source"></select>
+              <p class="muted" id="sourceSummary" style="margin:6px 0 0"></p>
+            </div>
             <div class="field">
               <label for="carrier">Carrier *</label>
               <select class="search-box" id="carrier" name="carrier"></select>

@@ -1,0 +1,14 @@
+VeriDex Product Studio
+Build date: 01-12-2026   Build ID: 797cd4caefc2
+
+HOW TO OPEN
+Extract the zip, then double-click index.html. Use a current version of Microsoft Edge or Google Chrome.
+No installation, server or internet connection is needed.
+
+ABOUT THE DATA
+- The file contains a copy of the data as it was on the build date.
+- Changes are saved only in the browser on that computer. They are not shared with other users
+  and are not written back into index.html.
+- Clearing the browser data removes the changes and brings back the original data.
+- A newer build starts again from its own data.
+- There is no sign-in. Anyone who has the file can see all the data in it.

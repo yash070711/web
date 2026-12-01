@@ -9,6 +9,7 @@ Think of it like this. You create a product once, you change it through versions
 | Product catalogue | Shows every product with a search box and four counters: Total, Published, Draft and Needs Review. | You get here from the Product Catalogue page. |
 | Create product | A short form asks for the carrier, name, description, arrangement and states. | The product ID is made for you. It starts with PRD and counts up. |
 | Carrier | You pick from a fixed list of two carriers. | The list lives in the code. |
+| Clone product | **Clone** on a catalogue row opens the create form filled in from that product. You pick which version to copy, change the details and states, and create a new product. | The copy gets its own product ID and a draft first version with the components, coverages, configuration, questions, eligibility rules and rating. The original is not changed. Distributions are not copied. |
 | Arrangement | Choose Non fronting or Fronting. | Fronting means the rating is managed by an MGU. The carrier may leave steps 1 to 4 (components, coverage configuration, questions and eligibility rules) empty or unfinished; only the states are required. The MGU then completes the setup. |
 | Product states | Tick the US states where the product is sold. All of them are ticked at first. | You need at least one. Coverages can only use these states. |
 | Unique name | Two products cannot share a name. | Capital letters do not matter. |

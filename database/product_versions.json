@@ -48804,26 +48804,9 @@
     "id": "ad8b690d-b620-463a-ae4e-5e149498f38b"
   },
   {
-    "productRef": "e35a8e04-be22-477d-b846-84dbaf453edf",
-    "label": "2026.01",
-    "status": "Published",
-    "components": [],
-    "jurisdiction": {
-      "excludedStates": []
-    },
-    "createdAt": "2026-12-01T10:44:24.654Z",
-    "updatedAt": "2026-12-01T10:44:35.821Z",
-    "publishedAt": "2026-12-01T10:44:35.821Z",
-    "releaseId": "61c4c0b1-da8c-44b4-a1c2-fc641eb0f835",
-    "id": "1f60a001-71bc-4f36-8824-d707d354059f",
-    "questions": [],
-    "territories": [],
-    "comboFactors": []
-  },
-  {
     "productRef": "6df60a2a-d1da-4fbf-9f36-1b03b3eaed6f",
     "label": "2026.02",
-    "status": "Draft",
+    "status": "Published",
     "components": [
       {
         "id": "7ee2cff6-209a-4faa-ae57-00e312836b40",
@@ -48886,8 +48869,8 @@
                   "max": "2000000"
                 },
                 "deductible": {
-                  "type": "None",
-                  "value": "",
+                  "type": "Fixed",
+                  "value": "500",
                   "basis": "",
                   "override": {
                     "enabled": false,
@@ -48895,13 +48878,28 @@
                     "max": ""
                   }
                 },
-                "premiumEarnBehaviour": "pro_rata",
+                "premiumEarnBehaviour": "fully_earned",
                 "riskObjectTypes": [],
                 "questions": [],
                 "forms": [
                   {
                     "formId": "acord-99",
                     "versionId": "0cc6ea4f-3ba3-486c-a017-8180b718e5a6",
+                    "excluded": []
+                  },
+                  {
+                    "formId": "acord-163",
+                    "versionId": "de5fb626-f009-4c68-be05-e41950835656",
+                    "excluded": []
+                  },
+                  {
+                    "formId": "acord-127",
+                    "versionId": "160801f4-4c8f-450a-9798-f4c9f3285d35",
+                    "excluded": []
+                  },
+                  {
+                    "formId": "acord-137-fl",
+                    "versionId": "f01b139b-18c5-41d8-a563-07cd8a00f94c",
                     "excluded": []
                   }
                 ],
@@ -50324,7 +50322,8 @@
                       "message": "Only vehicles garaged in California, Florida, New York, Texas are rated."
                     }
                   ]
-                }
+                },
+                "mandatory": false
               },
               {
                 "id": "8b2ee017-5bb9-4a63-8901-113359ac4ffb",
@@ -50390,7 +50389,21 @@
                 "riskObjectTypes": [
                   "Vehicle"
                 ],
-                "questions": [],
+                "questions": [
+                  {
+                    "id": "a2ef0126-3718-4b89-94fa-4083251da480",
+                    "type": "text",
+                    "label": "What is your wife's name",
+                    "help": "",
+                    "required": true,
+                    "options": [],
+                    "uses": {
+                      "eligibility": false,
+                      "rating": true,
+                      "account": false
+                    }
+                  }
+                ],
                 "forms": [
                   {
                     "formId": "acord-99",
@@ -51893,7 +51906,8 @@
                       "message": "There is no physical damage rate below $5,000."
                     }
                   ]
-                }
+                },
+                "mandatory": true
               }
             ]
           }
@@ -97619,9 +97633,44 @@
       ]
     },
     "createdAt": "2026-12-01T10:56:33.549Z",
-    "updatedAt": "2026-12-01T10:56:44.325Z",
+    "updatedAt": "2026-12-01T12:37:01.831Z",
+    "publishedAt": "2026-12-01T12:37:01.831Z",
+    "releaseId": "fd4f104d-e516-4256-9d83-44cb3d55c3d7",
+    "id": "2cc8076b-ecf3-4d3b-8805-cb36c87f6ebb"
+  },
+  {
+    "productRef": "2013e093-c187-48b7-9251-7c1893b486d8",
+    "label": "2026.01",
+    "status": "Published",
+    "components": [],
+    "jurisdiction": {
+      "excludedStates": []
+    },
+    "createdAt": "2026-12-01T11:16:55.891Z",
+    "updatedAt": "2026-12-01T11:17:42.390Z",
+    "publishedAt": "2026-12-01T11:17:42.390Z",
+    "releaseId": "e7bf3640-6f2e-46fb-813f-c05d06608fd0",
+    "id": "90ef61d5-582a-4f1d-9841-1ee4f94e4c65",
+    "questions": [],
+    "territories": [],
+    "comboFactors": []
+  },
+  {
+    "productRef": "2013e093-c187-48b7-9251-7c1893b486d8",
+    "label": "2026.02",
+    "status": "Draft",
+    "components": [],
+    "questions": [],
+    "territories": [],
+    "accountFactor": null,
+    "comboFactors": [],
+    "jurisdiction": {
+      "excludedStates": []
+    },
+    "createdAt": "2026-12-01T11:18:40.293Z",
+    "updatedAt": "2026-12-01T11:18:40.293Z",
     "publishedAt": null,
     "releaseId": null,
-    "id": "2cc8076b-ecf3-4d3b-8805-cb36c87f6ebb"
+    "id": "9ff4e12c-6574-4e75-8893-3b130d36ee4b"
   }
 ]

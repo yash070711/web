@@ -1,15 +1,15 @@
 [
   {
     "product": {
-      "id": "e35a8e04-be22-477d-b846-84dbaf453edf",
+      "id": "2013e093-c187-48b7-9251-7c1893b486d8",
       "productId": "PRD-002",
-      "name": "tEST",
+      "name": "483 digital trucking",
       "version": "2026.01"
     },
     "distributor": null,
     "parentVersionId": null,
     "version": {
-      "id": "46bcdd8f-2f1f-48a1-92c4-0f090ed87b13",
+      "id": "f978c930-2f78-4e69-970a-43af4517c1b3",
       "version": "2026.01-FUT"
     },
     "status": "Active",
@@ -19,7 +19,7 @@
       "type": "MGU"
     },
     "termsMode": "same",
-    "batchId": "99ce2c29-007c-40c4-8fa5-dadb9f63539f",
+    "batchId": "2fb9dbef-67bf-4dc4-af93-96ac2791d825",
     "effectiveFrom": "2026-12-01",
     "effectiveTo": null,
     "delegatedAuthority": {
@@ -30,7 +30,7 @@
       ],
       "canQuote": true,
       "canBind": true,
-      "canEndorse": false
+      "canEndorse": true
     },
     "policyAuthority": {
       "limit": 1000000,
@@ -42,7 +42,7 @@
       "currency": "USD"
     },
     "grossPremiumLimit": {
-      "period": "Year",
+      "period": "Month",
       "amount": 5000000,
       "currency": "USD"
     },
@@ -53,7 +53,7 @@
       "newBusiness": 10,
       "renewal": 5
     },
-    "savedAt": "2026-12-01T10:44:50.687Z",
-    "id": "7a064a87-f259-4b98-8779-547ab5a06671"
+    "savedAt": "2026-12-01T11:25:26.292Z",
+    "id": "8196eb3d-0f86-41af-bead-3ba980f424f0"
   }
 ]

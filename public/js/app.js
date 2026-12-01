@@ -100,6 +100,7 @@ function render() {
           <td>${esc(p.effectiveDate) || "—"}</td>
           <td>
             <button class="mini" data-edit="${esc(p.id)}" aria-label="Edit ${esc(p.name)}">Edit</button>
+            <button class="mini" data-clone="${esc(p.id)}" aria-label="Clone ${esc(p.name)}" title="Create a new product from a copy of this one">Clone</button>
             <button class="mini" data-delete="${esc(p.id)}" aria-label="Delete ${esc(p.name)}">🗑</button>
           </td>
         </tr>${open ? `<tr class="ver-row"><td colspan="9"><div class="ver-panel">${authoredPanel(p)}<div class="field-group"></div>${distributedPanel(p)}</div></td></tr>` : ''}`;
@@ -195,6 +196,9 @@ $('rows').addEventListener('click', async (e) => {
     const p = state.products.find((x) => x.id === newVer.dataset.newver);
     return openConfig(p, true);
   }
+
+  const clone = e.target.closest('[data-clone]');
+  if (clone) return (window.location.href = `/create-product.html?clone=${encodeURIComponent(clone.dataset.clone)}`);
 
   const edit = e.target.closest('[data-edit]');
   if (edit) return openEdit(state.products.find((x) => x.id === edit.dataset.edit));

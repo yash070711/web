@@ -6,17 +6,17 @@
     "carrier": "Southlake Specialty Insurance Company",
     "arrangement": "Non-fronting",
     "lineOfBusiness": "Commercial Auto",
-    "version": "2026.01",
+    "version": "2026.02",
     "status": "Published",
     "createdOn": "Dec 01, 2026",
     "effectiveDate": "2026-12-01",
     "id": "6df60a2a-d1da-4fbf-9f36-1b03b3eaed6f",
-    "activeVersionId": "ad8b690d-b620-463a-ae4e-5e149498f38b"
+    "activeVersionId": "2cc8076b-ecf3-4d3b-8805-cb36c87f6ebb"
   },
   {
     "productId": "PRD-002",
-    "name": "tEST",
-    "description": "",
+    "name": "483 digital trucking",
+    "description": "test",
     "carrier": "Southlake Specialty Insurance Company",
     "arrangement": "Fronting",
     "lineOfBusiness": "",
@@ -24,7 +24,7 @@
     "status": "Published",
     "createdOn": "Dec 01, 2026",
     "effectiveDate": "2026-12-01",
-    "id": "e35a8e04-be22-477d-b846-84dbaf453edf",
-    "activeVersionId": "1f60a001-71bc-4f36-8824-d707d354059f"
+    "id": "2013e093-c187-48b7-9251-7c1893b486d8",
+    "activeVersionId": "90ef61d5-582a-4f1d-9841-1ee4f94e4c65"
   }
 ]
