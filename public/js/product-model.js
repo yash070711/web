@@ -1,5 +1,5 @@
 // Shared product-structure helpers.
-// Product -> Product Version -> Component (one LOB) -> Class -> Coverage (limits, deductibles, terms,
+// Product -> Product Version -> Component (one LOB) -> Class -> Coverage (limits, deductibles,
 // risk-object types, questions, forms, rating plan).
 
 export const LOBS = ['Commercial Auto', 'General Liability', 'Commercial Property', 'Workers Compensation', 'Cyber'];
@@ -63,7 +63,7 @@ export const pruneCoverageStates = (components, allowed) => {
 // Everything that can be configured on a coverage when it is added to a product version.
 // A global coverage picks which of these apply (and which are required); the product's
 // Coverage Configuration page then shows only those.
-//   kind: select | multi | yesno | money | range | text | questions | forms
+//   kind: select | multi | yesno | money | range | questions | forms
 //   field: where the value lives on the product coverage
 export const DEDUCTIBLE_TYPES = ['Fixed', 'Percentage', 'None'];
 // Claims behaviour choices.
@@ -85,7 +85,6 @@ export const CONFIG_OPTIONS = [
   { key: 'claimBehaviour', label: 'Claim behaviour', kind: 'claims', field: 'claimBehaviour', hint: 'Loss basis, benefit basis and how soon a claim must be notified.', required: true },
   { key: 'forms', label: 'Forms', kind: 'forms', field: 'forms', hint: 'Starts from the forms attached to the global coverage — adjust them for this product.', required: false },
   { key: 'documents', label: 'Documents required', kind: 'documents', field: 'documents', hint: 'Documents the insured or producer must provide for this coverage. Pick the ones that are required.', required: false },
-  { key: 'terms', label: 'Terms', kind: 'text', field: 'terms', hint: 'Conditions, exclusions, waiting periods.', required: false },
 ];
 export const PARTIES = [
   { value: 'First party', hint: "Covers the policyholder's own property or losses." },
@@ -167,7 +166,6 @@ export const DEFAULT_OPTIONS = [
   { key: 'limit', required: true },
   { key: 'deductible', required: false },
   { key: 'riskObjects', required: true },
-  { key: 'terms', required: false },
   { key: 'forms', required: false },
 ];
 
@@ -225,7 +223,6 @@ export const emptyCoverage = (lib) => ({
   limitOverride: { enabled: false, min: '', max: '' }, // underwriter may set the limit anywhere from `min` to `max`
   deductible: { type: '', value: '', basis: '', override: { enabled: false, min: '', max: '' } },
   premiumEarnBehaviour: '',
-  terms: '',
   riskObjectTypes: [],
   questions: [],
   forms: [],
@@ -283,6 +280,16 @@ export const coverageCount = (components) => allCoverages(components).length;
 
 export const lobsOf = (components) => [...new Set(components.map((c) => c.lob).filter(Boolean))];
 
+// Only one published version of a product is active at a time, so the product holds that version's id
+// (product.activeVersionId; '' once it is switched off). Products published before this was recorded have no
+// value yet: their latest published version counts as active.
+export const activeVersionId = (product, versions) =>
+  product.activeVersionId ??
+  versions
+    .filter((v) => v.productRef === product.id && v.status === 'Published')
+    .sort((a, b) => String(b.publishedAt).localeCompare(String(a.publishedAt)))[0]?.id ??
+  '';
+
 // "2026.01" -> "2026.02"; anything else gets ".1" appended.
 export const nextLabel = (label) => {
   const m = String(label).match(/^(.*?)(\d+)$/);
@@ -314,9 +321,6 @@ export const coverageIssues = (cov, allowedStates = US_STATES) => {
         break;
       case 'multi':
         bad = required && !value?.length;
-        break;
-      case 'text':
-        bad = required && !String(value ?? '').trim();
         break;
       case 'claims': {
         const cb = value ?? {};
@@ -374,10 +378,21 @@ export const componentIssues = (c) => {
   return issues;
 };
 
-// Everything a version needs before it can be published as a release.
-export const validateVersion = (components, productQuestions = [], states = US_STATES) => {
+// A fronting product is handed to an MGU, so none of its setup is mandatory for the carrier: components, coverage
+// configuration, questions and eligibility rules can all be left empty or unfinished.
+export const isSetupOptional = (product) => product?.arrangement === 'Fronting';
+
+// The MGU a fronting product was distributed to sets it up on its own copy: components, coverages, questions,
+// eligibility rules and the whole rating. It may change anything there; the carrier's product is never touched.
+export const canMguSetUp = (version, role) =>
+  version?.arrangement === 'Fronting' && version.status === 'Active' && role?.role === 'MGU' && role.orgId === version.organisationId;
+
+// Everything a version needs before it can be published as a release. With `optional` (see isSetupOptional)
+// only the product's states are still needed.
+export const validateVersion = (components, productQuestions = [], states = US_STATES, optional = false) => {
   const errors = [];
   if (!states.length) errors.push('Select at least one state for the product.');
+  if (optional) return errors;
   productQuestions.forEach((q, i) => {
     if (questionBad(q)) errors.push(`Product-level question ${i + 1}: ${String(q.label ?? '').trim() ? 'add at least one option' : 'enter the question text'}.`);
   });

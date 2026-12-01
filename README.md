@@ -9,17 +9,18 @@ Think of it like this. You create a product once, you change it through versions
 | Product catalogue | Shows every product with a search box and four counters: Total, Published, Draft and Needs Review. | You get here from the Product Catalogue page. |
 | Create product | A short form asks for the carrier, name, description, arrangement and states. | The product ID is made for you. It starts with PRD and counts up. |
 | Carrier | You pick from a fixed list of two carriers. | The list lives in the code. |
-| Arrangement | Choose Non fronting or Fronting. | Fronting means an MGU does the rating, which is steps 5 to 8. |
+| Arrangement | Choose Non fronting or Fronting. | Fronting means the rating is managed by an MGU. The carrier may leave steps 1 to 4 (components, coverage configuration, questions and eligibility rules) empty or unfinished; only the states are required. The MGU then completes the setup. |
 | Product states | Tick the US states where the product is sold. All of them are ticked at first. | You need at least one. Coverages can only use these states. |
 | Unique name | Two products cannot share a name. | Capital letters do not matter. |
 | Edit product | Change the carrier, name, description or arrangement. | Use the edit option on the catalogue row. |
 | Delete product | Removes the product and all its versions and releases. | You cannot delete it once it has been given to an organisation. |
-| Version list | Open a product row to see its own versions and the copies given to partners. | Copies of fronting products show the MGU's rating status. |
+| Version list | Open a product row to see its own versions and the copies given to partners. | Copies of fronting products show the MGU's setup status. |
 | New version | Copies the latest version into a fresh Draft. | Labels count up, like 2026.01 then 2026.02. Only one draft can be open at a time. |
 | Draft saving | Use Save Draft, or just move to another step and it saves for you. | You see an unsaved changes marker, and the page warns you before you leave. |
 | Publish | Checks every step, asks you to confirm, then creates a release. | The version becomes read only. Publish is not fully safe yet. If it fails halfway you can end up with a release but a version that is still a draft. |
+| Active version | The version list has an Active / Inactive switch. Only one version of a product is active at a time. | Only published versions can be switched on. Publishing makes the new version active. Distribution does not use this setting yet. |
 | Release | A frozen copy of the components, questions, territories, factors and states. | The release number is the product ID followed by the version label. |
-| Status badges | Show Draft or Published, plus a rating status for fronting products. | Rating status is Awaiting MGU rating, In progress or Complete. |
+| Status badges | Show Draft or Published, plus a setup status for fronting products. | Setup status is Awaiting MGU setup, In progress or Complete. |
 
 ## Step 1: Components
 
@@ -53,9 +54,8 @@ You see a coverage tree on the left and the settings of the selected coverage in
 | Claim behaviour | Loss basis, benefit basis, and how long the insured has to report a claim, in days, weeks or months. | It has an underwriter override switch. Once you start, every field has to be filled. |
 | Forms | Attach ACORD forms to the coverage. | It starts from the forms on the library coverage. You can preview a form and leave questions out. |
 | Documents required | Pick the documents to ask for and mark each one Not needed, Optional or Required. | 49 US market documents in 7 groups, plus your own. More below. |
-| Terms | Free text for conditions, exclusions and waiting periods. | Up to 500 characters. |
 | Copy settings | Start a coverage from another coverage's settings. | It copies who is protected, the limit override and every section. |
-| Read only mode | Published versions and partner copies cannot be edited. | An MGU can only edit the rating steps. |
+| Read only mode | Published versions and partner copies cannot be edited. | An MGU can edit every step of its own copy of a fronting product. |
 
 ### Documents required: detail
 
@@ -98,7 +98,7 @@ Rules say what should happen when an answer is a certain value.
 | Outcomes in the code | Allow with a warning, Refer to Underwriter, Refer to Senior Underwriter and Decline. | They are ranked 1 to 4 so the strictest one wins. |
 | Outcome you can use today | Only Refer to Underwriter. | The other three are written but switched off in the code. |
 | Rule checks | Rules that are not finished get flagged. | Nothing checks for rules that contradict each other. |
-| Publish check | Eligibility problems are checked when you publish. | It applies to fronting products on the carrier side too. |
+| Publish check | Eligibility problems are checked when you publish. | Skipped for fronting products. |
 
 ## Step 5: Rater setup
 
@@ -188,7 +188,7 @@ These are shared building blocks that products pick from. Each one has its own p
 
 | Library | Feature | Good to know |
 |---|---|---|
-| Coverage | Create a coverage from a universal template (17 standard coverages) or from scratch. | The template brings its code and the ACORD forms that go with it. |
+| Coverage | Create a coverage from a universal template (17 standard coverages) or from scratch. | The template brings its code and the ACORD forms that go with it. One template can be used for any number of coverages. Names must differ, so a repeat gets a number. |
 | Coverage | Choose which setup sections it uses and mark each one Required or Optional. | There are quick presets: Recommended, All and None. At least one section is needed. |
 | Coverage | Attach ACORD forms, customise the fields or edit the form. | Products start from these forms and can adjust them. |
 | Coverage | The list shows a badge for each section, with a star on Required ones. You can edit and delete. | Used in step 1 and in the tabs of step 2. |
@@ -200,7 +200,7 @@ These are shared building blocks that products pick from. Each one has its own p
 | Acord form versions | Attaching a form pins the coverage to a frozen copy of it. | Editing the form later does not change coverages. They move on only when you update. |
 | Acord form versions | A newer version check compares name, description, layout and sections. | A new version is only made if the content really changed. |
 
-## Distribution and MGU rating
+## Distribution and MGU setup
 
 A published release is handed to partner organisations on agreed terms. A wizard with three steps does it: Select product, Choose partner and Configure terms.
 
@@ -220,9 +220,9 @@ A published release is handed to partner organisations on agreed terms. A wizard
 | Superseding | A new copy for the same organisation marks the earlier active one as Superseded. | Both the version and its distribution record are updated. |
 | Saved distributions | A table of what went to whom, with status. | A product cannot be deleted while it is distributed. |
 | Carrier view | Partner copies are read only. | The carrier opens them with View. |
-| MGU rating | For a fronting product, the MGU opens its copy at step 5 and sets up the rater, factors and formula. | Rating status goes Pending, then In progress, then Complete. |
-| MGU access | An MGU only sees the Product Catalogue and Coverage Configuration pages, and only its own versions. | This is only enforced in the browser for now. |
-| Complete rating | Checks steps 5 to 8, asks you to confirm, and marks the rating complete. | Editing again moves it back to In progress. |
+| MGU setup | For a fronting product, the MGU sets up its copy from step 1: components, coverages, questions, eligibility rules and rating. It can change or remove what the carrier entered. | The carrier's product is not changed. The MGU picks from the carrier's coverages and classes of business, and cannot edit ACORD forms. |
+| MGU access | An MGU only sees the Product Catalogue, version, Coverage Configuration, Distribution and Glossary pages, and only its own versions. | This is only enforced in the browser for now. |
+| Complete setup | Checks every step (at least one component with a coverage, all coverages configured and rated), asks you to confirm, and marks the setup complete. | Editing again moves it back to In progress. |
 
 ## Platform
 

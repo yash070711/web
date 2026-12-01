@@ -115,7 +115,7 @@ const sameDistributor = (v) => (v.distributedBy?.orgId ?? null) === (isMgu ? rol
 // Only a published release can be distributed; the newest one is used.
 const releaseOf = (p) =>
   state.releases.filter((r) => r.productRef === p?.id).sort((a, b) => String(b.publishedAt).localeCompare(String(a.publishedAt)))[0];
-// A fronting product is rated by the MGU, so the carrier can only distribute it to MGUs. An MGU only hands on to MGAs, brokers and agents.
+// A fronting product is set up by the MGU, so the carrier can only distribute it to MGUs. An MGU only hands on to MGAs, brokers and agents.
 const orgTypesFor = (p) => (isMgu ? MGU_TARGETS : p?.arrangement === 'Fronting' ? ['MGU'] : null);
 const orgAllowed = (o, p = product()) => !orgTypesFor(p) || orgTypesFor(p).includes(o.type);
 const selectedOrgs = () => state.orgs.filter((o) => d().orgs.includes(o.id));
@@ -164,7 +164,7 @@ const filteredProducts = () => {
 
 const productTable = () => {
   const rows = filteredProducts();
-  if (!state.products.length) return isMgu ? '<div class="wiz-note">Nothing to distribute yet. A product appears here once the carrier has distributed it to you and, for a fronting product, you have completed the rating.</div>' : '<div class="wiz-note">No published products yet. Publish a product version in the Product Catalogue first.</div>';
+  if (!state.products.length) return isMgu ? '<div class="wiz-note">Nothing to distribute yet. A product appears here once the carrier has distributed it to you and, for a fronting product, you have completed its setup.</div>' : '<div class="wiz-note">No published products yet. Publish a product version in the Product Catalogue first.</div>';
   if (!rows.length) return '<div class="wiz-note">No products match your search and filters.</div>';
   return `<div class="tbl-wrap"><table>
     <thead><tr><th></th><th>Product</th><th>Product ID</th><th>Carrier</th><th>Line of Business</th><th>Version</th><th>Status</th></tr></thead>
@@ -258,7 +258,7 @@ const refreshOrgs = () => {
 
 const renderOrgStep = () => `<div class="section-meta">Step 2 of 3</div>
   <h2>Select organisations</h2>
-  <p class="muted">${isMgu ? 'Select the MGAs, brokers and agents to pass this product on to. Their terms cannot exceed the terms the carrier gave you.' : orgTypesFor(product()) ? 'This is a fronting product: the MGU sets up the rater, so it can only be distributed to MGUs.' : 'Select one or more MGUs, MGAs, Brokers and Agents to distribute the product to.'}</p>
+  <p class="muted">${isMgu ? 'Select the MGAs, brokers and agents to pass this product on to. Their terms cannot exceed the terms the carrier gave you.' : orgTypesFor(product()) ? 'This is a fronting product: the MGU completes its setup, so it can only be distributed to MGUs.' : 'Select one or more MGUs, MGAs, Brokers and Agents to distribute the product to.'}</p>
   <div class="summary-strip">
     <div>Selected product<strong>${esc(product()?.name)}</strong></div>
     <div>Base version<strong>${esc(product()?.version)}</strong></div>
@@ -525,7 +525,7 @@ const versionLabel = (p, o) => {
 
 // A distributed version is a deep copy of the product's published release (components, coverages, rating).
 const buildVersion = (p, o) => {
-  // An MGU passes on its own (already rated) version; the carrier distributes the published release.
+  // An MGU passes on its own (already set up) version; the carrier distributes the published release.
   const snap = p.mguVersion ?? p.release.snapshot;
   const components = cloneComponents(snap.components);
   const questions = cloneQuestions(snap.questions);
@@ -544,7 +544,7 @@ const buildVersion = (p, o) => {
     accountFactor,
     comboFactors,
     territories: structuredClone(snap.territories ?? []),
-    // A fronting product arrives unrated: the MGU sets up the rater, factors and formula. An MGU's copy is already rated.
+    // A fronting product arrives for the MGU to set up. A copy the MGU passes on is already set up.
     ratingStatus: p.mguVersion ? p.mguVersion.ratingStatus ?? null : p.arrangement === 'Fronting' ? 'Pending' : null,
     questions,
     jurisdiction: structuredClone(snap.jurisdiction ?? { excludedStates: [] }),
@@ -736,7 +736,7 @@ el('startOver').addEventListener('click', () => {
 });
 
 // ---- Init ----
-// What an MGU can pass on: versions the carrier distributed to it that are active and, for a fronting product, fully rated.
+// What an MGU can pass on: versions the carrier distributed to it that are active and, for a fronting product, fully set up.
 const mguProducts = () =>
   state.versions
     .filter(
@@ -761,7 +761,7 @@ const mguProducts = () =>
     }));
 
 if (isMgu) {
-  document.querySelector('.page-header .muted').textContent = `Pass the products the carrier distributed to ${role.orgName} on to MGAs, brokers and agents. Fronting products appear once you have completed the rating.`;
+  document.querySelector('.page-header .muted').textContent = `Pass the products the carrier distributed to ${role.orgName} on to MGAs, brokers and agents. Fronting products appear once you have completed their setup.`;
 }
 (async () => {
   try {

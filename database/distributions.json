@@ -1,1 +1,59 @@
-[]
+[
+  {
+    "product": {
+      "id": "e35a8e04-be22-477d-b846-84dbaf453edf",
+      "productId": "PRD-002",
+      "name": "tEST",
+      "version": "2026.01"
+    },
+    "distributor": null,
+    "parentVersionId": null,
+    "version": {
+      "id": "46bcdd8f-2f1f-48a1-92c4-0f090ed87b13",
+      "version": "2026.01-FUT"
+    },
+    "status": "Active",
+    "organisation": {
+      "id": "ORG-001",
+      "name": "FUT",
+      "type": "MGU"
+    },
+    "termsMode": "same",
+    "batchId": "99ce2c29-007c-40c4-8fa5-dadb9f63539f",
+    "effectiveFrom": "2026-12-01",
+    "effectiveTo": null,
+    "delegatedAuthority": {
+      "authorities": [
+        "Binding",
+        "Brokerage",
+        "Bind Rating"
+      ],
+      "canQuote": true,
+      "canBind": true,
+      "canEndorse": false
+    },
+    "policyAuthority": {
+      "limit": 1000000,
+      "currency": "USD"
+    },
+    "claimAuthority": {
+      "enabled": false,
+      "limit": null,
+      "currency": "USD"
+    },
+    "grossPremiumLimit": {
+      "period": "Year",
+      "amount": 5000000,
+      "currency": "USD"
+    },
+    "commission": {
+      "type": "Percentage",
+      "basis": "Written Premium",
+      "currency": null,
+      "newBusiness": 10,
+      "renewal": 5
+    },
+    "savedAt": "2026-12-01T10:44:50.687Z",
+    "id": "7a064a87-f259-4b98-8779-547ab5a06671"
+  }
+]

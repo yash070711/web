@@ -1,5 +1,5 @@
 import { api } from './api.js';
-import { esc, coverageCount, startNextVersion, CARRIERS } from './product-model.js';
+import { esc, coverageCount, startNextVersion, activeVersionId, CARRIERS } from './product-model.js';
 import { getRole } from './role.js';
 
 const $ = (id) => document.getElementById(id);
@@ -12,15 +12,24 @@ const distributedOf = (p) =>
   state.distributed.filter((v) => v.productRef === p.id).sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt)));
 const date = (value) => (value ? new Date(value).toLocaleDateString() : '—');
 
-// A fronting product is rated by the MGU it was distributed to.
-const ratingText = (v) => (v.arrangement === 'Fronting' ? (v.ratingStatus === 'Complete' ? 'Rating complete' : v.ratingStatus === 'In progress' ? 'MGU rating in progress' : 'Awaiting MGU rating') : '—');
+// A fronting product is set up by the MGU it was distributed to.
+const ratingText = (v) => (v.arrangement === 'Fronting' ? (v.ratingStatus === 'Complete' ? 'Setup complete' : v.ratingStatus === 'In progress' ? 'MGU setup in progress' : 'Awaiting MGU setup') : '—');
+
+// The Active / Inactive switch of a version. Only a published version can be switched on.
+function activeCell(p, v, activeId) {
+  if (v.status !== 'Published') return '<span class="badge" title="Publish this version to make it active">Inactive</span>';
+  const on = v.id === activeId;
+  return `<label class="switch"><input type="checkbox" data-activate="${esc(v.id)}" aria-label="Version ${esc(v.label)} is active"${on ? ' checked' : ''}><span class="slider"></span><span class="switch-label">${on ? 'Active' : 'Inactive'}</span></label>`;
+}
 
 function authoredPanel(p) {
+  const activeId = activeVersionId(p, state.versions);
   const rows = versionsOf(p)
     .map(
       (v) => `<tr>
         <td><strong>${esc(v.label)}</strong></td>
         <td><span class="badge">${esc(v.status)}</span></td>
+        <td>${activeCell(p, v, activeId)}</td>
         <td>${v.components.length}</td>
         <td>${coverageCount(v.components)}</td>
         <td>${esc(date(v.updatedAt))}</td>
@@ -30,7 +39,7 @@ function authoredPanel(p) {
     .join('');
   return `<div class="section-meta">Product versions · ${esc(p.name)}</div>
     <div class="tbl-wrap"><table>
-      <thead><tr><th>Version</th><th>Status</th><th>Components</th><th>Coverages</th><th>Updated</th><th>Actions</th></tr></thead>
+      <thead><tr><th>Version</th><th>Status</th><th>Active / Inactive</th><th>Components</th><th>Coverages</th><th>Updated</th><th>Actions</th></tr></thead>
       <tbody>${rows}</tbody>
     </table></div>
     <div class="actions field-group"><button class="action primary" type="button" data-newver="${esc(p.id)}">+ New version</button></div>`;
@@ -51,13 +60,13 @@ function distributedPanel(p) {
         <td>${esc(dist ? dist.effectiveTo || 'Open-ended' : '—')}</td>
         <td>${esc(date(v.createdAt))}</td>
         <td>${esc(ratingText(v))}</td>
-        <td><a class="action" href="/coverage-config.html?dv=${encodeURIComponent(v.id)}&step=${v.arrangement === 'Fronting' ? 5 : 2}">View</a></td>
+        <td><a class="action" href="${v.arrangement === 'Fronting' ? `/product-version.html?dv=${encodeURIComponent(v.id)}` : `/coverage-config.html?dv=${encodeURIComponent(v.id)}&step=2`}">View</a></td>
       </tr>`;
     })
     .join('');
   return `<div class="section-meta">Distributed versions</div>
     <div class="tbl-wrap"><table>
-      <thead><tr><th>Version</th><th>Organisation</th><th>Status</th><th>Effective from</th><th>Effective to</th><th>Created</th><th>Rating</th><th></th></tr></thead>
+      <thead><tr><th>Version</th><th>Organisation</th><th>Status</th><th>Effective from</th><th>Effective to</th><th>Created</th><th>MGU setup</th><th></th></tr></thead>
       <tbody>${rows}</tbody>
     </table></div>`;
 }
@@ -211,10 +220,31 @@ $('rows').addEventListener('click', async (e) => {
   }
 });
 
-// An MGU sees only what was distributed to its own organisation, and opens it to set up the rating.
+// Switching a version on switches off the one that was active: the product only holds one id.
+$('rows').addEventListener('change', async (e) => {
+  const box = e.target.closest('[data-activate]');
+  if (!box) return;
+  const version = state.versions.find((v) => v.id === box.dataset.activate);
+  const p = state.products.find((x) => x.id === version.productRef);
+  const current = state.versions.find((v) => v.id === activeVersionId(p, state.versions));
+  const message = box.checked
+    ? `Make version ${version.label} the active version of ${p.name}?${current ? ` Version ${current.label} will become inactive.` : ''}`
+    : `Make version ${version.label} inactive? ${p.name} will have no active version.`;
+  if (!confirm(message)) return render();
+  box.disabled = true;
+  try {
+    const updated = await api('products').update(p.id, { activeVersionId: box.checked ? version.id : '' });
+    state.products = state.products.map((x) => (x.id === updated.id ? updated : x));
+  } catch (err) {
+    alert(err.message);
+  }
+  render();
+});
+
+// An MGU sees only what was distributed to its own organisation, and opens it to set up a fronting product.
 function renderMguHome(role) {
   document.querySelector('.page-header h1').textContent = 'My products';
-  document.querySelector('.page-header .muted').textContent = `Products distributed to ${role.orgName}. For a fronting product you set up the rater, rating factors and premium formula.`;
+  document.querySelector('.page-header .muted').textContent = `Products distributed to ${role.orgName}. For a fronting product you set up the components, coverages, questions, eligibility rules and rating.`;
   $('add-btn').hidden = true;
   document.querySelector('.metrics').hidden = true;
   const mine = state.distributed
@@ -228,14 +258,14 @@ function renderMguHome(role) {
       <td>${esc(v.lineOfBusiness) || '—'}</td>
       <td>${esc(v.version)}</td>
       <td><span class="badge">${esc(v.arrangement ?? '—')}</span></td>
-      <td>${fronting ? `<span class="badge">${esc(v.ratingStatus === 'Complete' ? 'Rating complete' : v.ratingStatus === 'In progress' ? 'Rating in progress' : 'Needs rating')}</span>` : 'Rated by the carrier'}</td>
-      <td><a class="action${fronting && v.ratingStatus !== 'Complete' ? ' primary' : ''}" href="/coverage-config.html?dv=${encodeURIComponent(v.id)}&step=${fronting ? 5 : 2}">${fronting ? 'Set up rating' : 'View'}</a></td>
+      <td>${fronting ? `<span class="badge">${esc(v.ratingStatus === 'Complete' ? 'Setup complete' : v.ratingStatus === 'In progress' ? 'Setup in progress' : 'Needs setup')}</span>` : 'Set up by the carrier'}</td>
+      <td><a class="action${fronting && v.ratingStatus !== 'Complete' ? ' primary' : ''}" href="${fronting ? `/product-version.html?dv=${encodeURIComponent(v.id)}` : `/coverage-config.html?dv=${encodeURIComponent(v.id)}&step=2`}">${fronting ? 'Set up product' : 'View'}</a></td>
     </tr>`;
   };
   document.querySelector('main section.card').innerHTML = `<div class="section-meta">${esc(role.orgName)}</div>
     <h2>Distributed to you</h2>
     <div class="tbl-wrap"><table>
-      <thead><tr><th>Product</th><th>Product ID</th><th>Line of Business</th><th>Version</th><th>Arrangement</th><th>Rating</th><th></th></tr></thead>
+      <thead><tr><th>Product</th><th>Product ID</th><th>Line of Business</th><th>Version</th><th>Arrangement</th><th>Setup</th><th></th></tr></thead>
       <tbody>${mine.map(row).join('') || '<tr><td colspan="7">Nothing has been distributed to your organisation yet.</td></tr>'}</tbody>
     </table></div>`;
 }

@@ -17,6 +17,7 @@ import {
   QUESTION_TYPES,
   QUESTION_HAS_OPTIONS,
   blankQuestion,
+  questionBad,
   US_STATES,
   productStates,
   DEDUCTIBLE_TYPES,
@@ -40,6 +41,8 @@ import {
   CONFIG_OPTIONS,
   DOCUMENT_GROUPS,
   newId,
+  isSetupOptional,
+  canMguSetUp,
 } from './product-model.js';
 
 const el = (id) => document.getElementById(id);
@@ -51,16 +54,16 @@ const isDist = Boolean(distId);
 const versionApi = () => api(isDist ? 'distributed_versions' : 'product_versions');
 
 const state = { product: null, version: null, library: [], acordForms: [], release: null, open: new Set(), dirty: false };
-// A distributed version is read-only, except that the MGU it was distributed to sets up the rating (steps 5-8) of a fronting product.
-const canRate = () => {
-  const role = getRole();
-  return isDist && fronting() && role.role === 'MGU' && role.orgId === state.version?.organisationId && state.version?.status === 'Active';
-};
-const readOnly = () => (isDist ? !(canRate() && stepNow() >= 5) : state.version?.status === 'Published');
+// A distributed version is read-only, except that the MGU a fronting product was distributed to sets it up (every step).
+const canSetUp = () => isDist && canMguSetUp(state.version, getRole());
+const readOnly = () => (isDist ? !canSetUp() : state.version?.status === 'Published');
+// Only the carrier may leave the setup of a fronting product unfinished.
+const setupOptional = () => !isDist && isSetupOptional(state.product);
 // Step 2 = coverage configuration, step 3 = questions, step 4 = eligibility rules, step 5 = rater setup, step 6 = rating factors, step 7 = account-level factors, step 8 = premium formula.
 const stepNow = () => state.step ?? 2;
 // A fronting product is rated by the MGU, so the carrier never sets up the rater, factors or formula.
-const fronting = () => state.product?.arrangement === 'Fronting';
+const arrangementNow = () => (isDist && state.version?.arrangement) || state.product?.arrangement;
+const fronting = () => arrangementNow() === 'Fronting';
 // The carrier's own version of a fronting product stops before the rater; the MGU's distributed copy has it.
 const skipRating = () => fronting() && !isDist;
 const lastStep = () => (skipRating() ? 4 : 8);
@@ -106,24 +109,25 @@ const markClean = () => {
 const paintStrip = () => {
   const all = allCoverages(components());
   const done = all.filter((cov) => !coverageIssues(cov, allowedStates()).length).length;
-  el('bulkBar').innerHTML = `<div class="grow"><div class="line"><strong>${done} of ${all.length} coverages complete</strong><span class="muted" style="margin:0">${all.length - done} to go</span></div>
+  const optional = setupOptional();
+  el('bulkBar').innerHTML = `<div class="grow"><div class="line"><strong>${done} of ${all.length} coverages complete</strong><span class="muted" style="margin:0">${optional ? 'Optional for a fronting product' : `${all.length - done} to go`}</span></div>
       <div class="ws-bar" style="height:8px;margin:0"><div id="progressBar" style="width:${all.length ? Math.round((done / all.length) * 100) : 0}%"></div></div></div>
-    <label><input type="checkbox" id="attOnly"${state.attention ? ' checked' : ''}> Show only coverages that need attention</label>`;
+    ${optional ? '' : `<label><input type="checkbox" id="attOnly"${state.attention ? ' checked' : ''}> Show only coverages that need attention</label>`}`;
 };
 const refreshStatus = () => {
   const all = allCoverages(components());
   all.forEach((cov) => {
-    const { ok, tag } = nodeInfo(cov);
+    const { ok, tone, tag } = nodeInfo(cov);
     const node = host.querySelector(`[data-node="${CSS.escape(cov.id)}"]`);
     if (node) {
-      node.querySelector('.dot').className = `dot${ok ? ' ok' : ''}`;
+      node.querySelector('.dot').className = `dot ${tone}`;
       const t = node.querySelector('.tag');
-      t.className = `tag${ok ? ' ok' : ''}`;
+      t.className = `tag ${tone}`;
       t.textContent = tag;
     }
     const pill = host.querySelector(`[data-status="${CSS.escape(cov.id)}"]`);
     if (pill) {
-      pill.className = `pill ${ok ? 'ok' : 'warn'}`;
+      pill.className = `pill ${tone}`;
       pill.textContent = ok ? 'Complete' : tag;
     }
     if (cov.id === state.selCov) {
@@ -309,8 +313,6 @@ const optionBody = (cov, def, base) => {
           <button type="button" class="mini" data-act="multi-all" data-path="${path}" data-key="${def.key}">Select all</button>
           <button type="button" class="mini" data-act="multi-none" data-path="${path}">Clear</button></p>
         ${checkList(path, def.choices.map((c) => [c, c]), value)}`;
-    case 'text':
-      return `<textarea class="search-box" data-path="${path}" rows="3" maxlength="500" placeholder="Conditions, exclusions or waiting periods" aria-label="Terms">${esc(value)}</textarea>`;
     case 'forms':
       if (readOnly()) {
         // Controls inside the read-only fieldset are disabled, so use links for Preview.
@@ -387,24 +389,28 @@ const tabsFor = (cov) => {
   return [{ key: 'party', label: 'Who is protected?' }, ...options.map((o) => ({ key: o.key, label: optionDef(o.key)?.label ?? o.key, required: o.required })).filter((t) => optionDef(t.key))];
 };
 
-// A tab shows a warning dot while the coverage still needs something in that section.
+// A tab shows a warning dot while the coverage still needs something in that section. Where the setup is
+// optional (fronting) the dot stays grey instead.
 const tabTone = (cov, tab) => {
+  const missing = setupOptional() ? 'off' : 'warn';
   const issues = coverageIssues(cov, allowedStates());
-  if (tab.key === 'party') return cov.party ? 'ok' : 'warn';
+  if (tab.key === 'party') return cov.party ? 'ok' : missing;
   if (!cov.party) return 'off';
   const label = tab.label.toLowerCase();
-  return issues.some((i) => i === label || i === `${label} override`) ? 'warn' : 'ok';
+  return issues.some((i) => i === label || i === `${label} override`) ? missing : 'ok';
 };
 
+// tone: 'ok' when complete, otherwise 'warn', or 'off' where the setup is optional.
 const nodeInfo = (cov) => {
   const issues = coverageIssues(cov, allowedStates());
-  return { ok: !issues.length, tag: issues.length ? `Needs ${issues[0]}` : 'Done' };
+  if (!issues.length) return { ok: true, tone: 'ok', tag: 'Done' };
+  return setupOptional() ? { ok: false, tone: 'off', tag: 'Optional' } : { ok: false, tone: 'warn', tag: `Needs ${issues[0]}` };
 };
 
 const treeNode = (r) => {
-  const { ok, tag } = nodeInfo(r.cov);
+  const { tone, tag } = nodeInfo(r.cov);
   return `<button type="button" class="cc-node" data-act="sel-cov" data-id="${esc(r.cov.id)}" data-node="${esc(r.cov.id)}" data-name="${esc(r.cov.name.toLowerCase())}" aria-current="${r.cov.id === state.selCov}">
-    <span class="dot${ok ? ' ok' : ''}"></span><span class="nm">${esc(r.cov.name)}</span><span class="tag${ok ? ' ok' : ''}">${esc(tag)}</span></button>`;
+    <span class="dot ${tone}"></span><span class="nm">${esc(r.cov.name)}</span><span class="tag ${tone}">${esc(tag)}</span></button>`;
 };
 
 const coverageTree = () => {
@@ -419,7 +425,7 @@ const coverageTree = () => {
           return nodes.length ? `<div class="cc-cls"><div class="ws-sub">${esc(klass.name)}</div>${nodes.map(treeNode).join('')}</div>` : '';
         })
         .join('');
-      return classes ? `<div><div class="cc-comp">${esc(comp.name)} <span>· ${esc(comp.lob)}</span></div>${classes}</div>` : '';
+      return classes ? `<div><div class="cc-comp">${esc(comp.name) || 'Untitled component'}${comp.lob ? ` <span>· ${esc(comp.lob)}</span>` : ''}</div>${classes}</div>` : '';
     })
     .join('');
   return `<nav class="cc-tree" aria-label="Coverages"><input class="search-box" type="search" data-ccsearch placeholder="Find a coverage…" aria-label="Find a coverage" value="${esc(state.covFilter)}">
@@ -442,14 +448,15 @@ const coverageDetail = (r) => {
   const next = tabs[idx + 1];
   const def = optionDef(tab.key);
   const sources = readOnly() ? [] : copySources(cov);
-  const { ok, tag } = nodeInfo(cov);
+  const { ok, tone, tag } = nodeInfo(cov);
+  const required = tab.required && !setupOptional();
   const body = tab.key === 'party'
     ? partyBody(cov, base)
-    : `<div class="cc-intro"><strong>${esc(def.label)} <span class="cfg-tag ${tab.required ? 'req-tag' : 'opt-tag'}" style="margin-left:6px">${tab.required ? 'Required' : 'Optional'}</span></strong><span>${esc(def.hint)}</span></div>${optionBody(cov, def, base)}`;
+    : `<div class="cc-intro"><strong>${esc(def.label)} <span class="cfg-tag ${required ? 'req-tag' : 'opt-tag'}" style="margin-left:6px">${required ? 'Required' : 'Optional'}</span></strong><span>${esc(def.hint)}</span></div>${optionBody(cov, def, base)}`;
   return `<section class="cc-detail" aria-label="Coverage settings">
     <div class="cc-head">
-      <div><h2>${esc(cov.name)}</h2><div class="sub">${esc(comp.name)} › ${esc(klass.name)}${cov.mandatory ? ' · Required to sell' : ''}${(cov.requires ?? []).length ? ' · ' + requiresText(cov, ci, ki) : ''}</div></div>
-      <div class="actions"><span class="pill ${ok ? 'ok' : 'warn'}" data-status="${esc(cov.id)}">${esc(ok ? 'Complete' : tag)}</span></div>
+      <div><h2>${esc(cov.name)}</h2><div class="sub">${esc(comp.name) || 'Untitled component'} › ${esc(klass.name)}${cov.mandatory ? ' · Required to sell' : ''}${(cov.requires ?? []).length ? ' · ' + requiresText(cov, ci, ki) : ''}</div></div>
+      <div class="actions"><span class="pill ${tone}" data-status="${esc(cov.id)}">${esc(ok ? 'Complete' : tag)}</span></div>
     </div>
     <div class="cc-tabs" role="tablist" aria-label="Settings">${tabs
       .map((t) => `<button type="button" role="tab" class="cc-tab" data-act="cfg-tab" data-tab="${t.key}" data-tabkey="${t.key}" aria-selected="${t.key === state.cfgTab}"${!cov.party && t.key !== 'party' ? ' disabled' : ''}><span class="dot ${tabTone(cov, t)}"></span>${esc(t.label)}</button>`)
@@ -575,18 +582,16 @@ const mountPickers = () => {
       onChange: markDirty,
       useHandle: (formId, questionId) => formHandle(cov, `${formId}:${questionId}`, formFor(cov.forms.find((a) => a.formId === formId), state.acordForms)?.sections.flatMap((s) => s.questions).find((q) => q.id === questionId)),
       onPreviewForm: (f) => previewForm(f.id, cov),
-      onEditForm: (f) => editForm(f),
+      // Editing a form changes it for everyone, so only the carrier may.
+      onEditForm: isDist ? undefined : (f) => editForm(f),
     }).render();
   });
 };
 
 // The banner above a read-only view.
-const lockNotice = (step) => {
+const lockNotice = () => {
   const bar = (title, text) => `<div class="notice-bar"><div class="notice-content"><strong>${title}</strong><p>${text}</p></div></div>`;
-  if (isDist) {
-    if (!canRate()) return bar('This distributed version is read-only.', 'Only the MGU it was distributed to can set up its rating.');
-    return step < 5 ? bar('Set by the carrier.', 'You can view this part. Set up the rater, rating factors, account-level factors and premium formula in steps 5 to 8.') : '';
-  }
+  if (isDist) return canSetUp() ? '' : bar('This distributed version is read-only.', 'Only the MGU a fronting product was distributed to can set it up.');
   return readOnly()
     ? bar('This version is published and read-only.', `Published as release ${esc(state.release?.releaseNumber ?? '')}. Create a new version to make changes.`)
     : '';
@@ -606,21 +611,20 @@ const mountFactorStep = () => {
 
 const render = () => {
   const { product, version } = state;
-  const back = isDist ? '/' : `/product-version.html?id=${encodeURIComponent(version.id)}`;
+  const back = `/product-version.html?${isDist ? 'dv' : 'id'}=${encodeURIComponent(version.id)}`;
   document.title = `Coverage configuration · ${product.name} ${version.label}`;
   el('crumbProduct').textContent = product.name;
   el('crumbVersion').textContent = version.label;
   el('crumbVersionLink').href = back;
   el('backStep').href = back;
   el('backBtn').href = back;
-  if (isDist) el('backBtn').textContent = '← Catalogue';
   el('title').textContent = `${product.name} · ${version.label}`;
-  el('subtitle').textContent = `${product.productId} · ${product.carrier} · ${product.arrangement}`;
+  el('subtitle').textContent = `${product.productId} · ${product.carrier} · ${arrangementNow()}`;
   el('status').textContent = version.status;
   const step = stepNow();
   el('saveDraft').hidden = readOnly();
-  el('publish').hidden = (isDist ? !canRate() : readOnly()) || step !== lastStep();
-  el('publish').textContent = isDist ? 'Validate & complete rating' : 'Validate & publish';
+  el('publish').hidden = readOnly() || step !== lastStep();
+  el('publish').textContent = isDist ? 'Validate & complete setup' : 'Validate & publish';
   el('toQuestions').hidden = step !== 2;
   el('toEligibility').hidden = step !== 3;
   el('backToConfig').hidden = step !== 3;
@@ -653,7 +657,7 @@ const render = () => {
   [...document.querySelectorAll('.steps-row .step')].forEach((node, i) => node.classList.toggle('done', i + 1 < step));
   el('newVersion').hidden = isDist || !readOnly();
   el('components').innerHTML =
-    lockNotice(step) +
+    lockNotice() +
     (step >= 4
       ? ''
       : step === 3
@@ -700,10 +704,8 @@ const withLabel = (v) => ((v.label ??= v.version), v);
 
 const saveDraft = async () => {
   const updatedAt = new Date().toISOString();
-  // The MGU only changes the rating; the carrier's questions stay as distributed. Editing again reopens a completed rating.
-  const changes = isDist
-    ? { components: components(), territories: state.version.territories, accountFactor: state.version.accountFactor, comboFactors: state.version.comboFactors, ratingStatus: 'In progress', updatedAt }
-    : { components: components(), questions: state.version.questions, territories: state.version.territories, accountFactor: state.version.accountFactor, comboFactors: state.version.comboFactors, updatedAt };
+  // The MGU's changes stay on its own copy, and reopen a setup it had marked complete.
+  const changes = { components: components(), questions: state.version.questions, territories: state.version.territories, accountFactor: state.version.accountFactor, comboFactors: state.version.comboFactors, updatedAt, ...(isDist ? { lineOfBusiness: lobsOf(components()).join(', '), ratingStatus: 'In progress' } : {}) };
   state.version = withLabel(await versionApi().update(state.version.id, changes));
   normalizeComponents(components());
   state.version.questions ??= [];
@@ -715,19 +717,21 @@ const saveDraft = async () => {
 };
 
 const publish = async () => {
-  const eligibility = eligibilityIssues(state.version, state.acordForms);
+  // A fronting product goes to an MGU, so the carrier does not have to complete any of its setup.
+  const optional = isSetupOptional(state.product);
+  const eligibility = optional ? [] : eligibilityIssues(state.version, state.acordForms);
   const rater = fronting() ? [] : raterIssues(state.version, state.acordForms);
   const factors = fronting() ? [] : factorIssues(state.version, state.acordForms);
   const formulas = fronting() ? [] : formulaIssues(state.version, state.acordForms);
   const account = fronting() ? [] : accountFactorIssues(state.version, state.acordForms);
   const combos = fronting() ? [] : comboIssues(state.version, state.acordForms);
-  const errors = [...validateVersion(components(), state.version.questions, allowedStates()), ...eligibility, ...rater, ...factors, ...combos, ...account, ...formulas];
+  const errors = [...validateVersion(components(), state.version.questions, allowedStates(), optional), ...eligibility,...rater, ...factors, ...combos, ...account, ...formulas];
   showErrors(errors);
   if (errors.length) {
     // Open every coverage that still needs work so the gaps are visible.
     components().forEach((c) => c.classes.forEach((k) => k.coverages.forEach((cov) => coverageIssues(cov, allowedStates()).length && state.open.add(cov.id))));
     // Coverage problems are fixed on step 2; question problems on step 3.
-    if (allCoverages(components()).some((cov) => coverageIssues(cov, allowedStates()).length)) state.step = 2;
+    if (!optional && allCoverages(components()).some((cov) => coverageIssues(cov, allowedStates()).length)) state.step = 2;
     else if (eligibility.length) state.step = 4;
     else if (rater.length) state.step = 5;
     else if (factors.length || combos.length) state.step = 6;
@@ -761,6 +765,7 @@ const publish = async () => {
   state.product = await api('products').update(product.id, {
     status: 'Published',
     version: version.label,
+    activeVersionId: version.id, // the newly published version takes over as the active one
     lineOfBusiness: lobsOf(components()).join(', '),
     effectiveDate: now.slice(0, 10),
   });
@@ -770,24 +775,33 @@ const publish = async () => {
   toast(`Published as release ${release.releaseNumber}.`);
 };
 
-// The MGU finishes its rating: only steps 5-7 are checked, the carrier's part was already complete when it was published.
-const completeRating = async () => {
+// The MGU finishes the setup. Nothing is optional for it, so every step is checked, as for a carrier-rated product.
+const completeSetup = async () => {
+  const structure = validateVersion(components(), state.version.questions, allowedStates());
+  const eligibility = eligibilityIssues(state.version, state.acordForms);
   const rater = raterIssues(state.version, state.acordForms);
   const factors = factorIssues(state.version, state.acordForms);
   const formulas = formulaIssues(state.version, state.acordForms);
   const account = accountFactorIssues(state.version, state.acordForms);
   const combos = comboIssues(state.version, state.acordForms);
-  showErrors([...rater, ...factors, ...combos, ...account, ...formulas]);
-  if (rater.length || factors.length || combos.length || account.length || formulas.length) {
-    state.step = rater.length ? 5 : factors.length || combos.length ? 6 : account.length ? 7 : 8;
+  const errors = [...structure, ...eligibility, ...rater, ...factors, ...combos, ...account, ...formulas];
+  showErrors(errors);
+  if (errors.length) {
+    const unfinished = allCoverages(components()).filter((cov) => coverageIssues(cov, allowedStates()).length);
+    unfinished.forEach((cov) => state.open.add(cov.id));
+    // Open the first step with a problem. Missing components, classes or coverages are fixed on step 1.
+    const questionProblem = [...(state.version.questions ?? []), ...allCoverages(components()).flatMap((cov) => cov.questions ?? [])].some(questionBad);
+    state.step = unfinished.length ? 2 : questionProblem ? 3 : structure.length ? stepNow() : eligibility.length ? 4 : rater.length ? 5 : factors.length || combos.length ? 6 : account.length ? 7 : 8;
     return render();
   }
-  if (!confirm(`Mark the rating of ${state.version.name} ${state.version.label} as complete?`)) return;
+  if (!confirm(`Mark the setup of ${state.version.name} ${state.version.label} as complete?`)) return;
   const now = new Date().toISOString();
-  state.version = withLabel(await versionApi().update(state.version.id, { components: components(), territories: state.version.territories, accountFactor: state.version.accountFactor, comboFactors: state.version.comboFactors, ratingStatus: 'Complete', ratedAt: now, updatedAt: now }));
+  // Saved with the content that was checked, including anything filled in when the page opened.
+  state.version = withLabel(await versionApi().update(state.version.id, { components: components(), questions: state.version.questions, territories: state.version.territories, accountFactor: state.version.accountFactor, comboFactors: state.version.comboFactors, lineOfBusiness: lobsOf(components()).join(', '), ratingStatus: 'Complete', ratedAt: now, updatedAt: now }));
+  normalizeComponents(components());
   markClean();
   render();
-  toast('Rating complete.');
+  toast('Setup complete.');
 };
 
 const guarded = (fn) => async () => {
@@ -999,7 +1013,7 @@ el('publish').addEventListener(
   'click',
   guarded(async () => {
     if (state.dirty) await saveDraft();
-    await (isDist ? completeRating() : publish());
+    await (isDist ? completeSetup() : publish());
   }),
 );
 
@@ -1043,7 +1057,7 @@ window.addEventListener('beforeunload', (event) => {
     state.version.territories ??= [];
     Object.assign(state, { product, release });
     components().forEach((c) =>
-      c.classes.forEach((k) => k.coverages.forEach((cov) => hydrateCoverage(cov, state.library.find((l) => l.id === cov.coverageId), !isDist && !readOnly()))),
+      c.classes.forEach((k) => k.coverages.forEach((cov) => hydrateCoverage(cov, state.library.find((l) => l.id === cov.coverageId), !readOnly()))),
     );
     // Factors are set up per coverage. Older ones that cover several coverages are split, and ones that use another
     // coverage's questions are dropped; the person is told, and nothing is saved until they save.
@@ -1054,7 +1068,6 @@ window.addEventListener('beforeunload', (event) => {
     }
     const wanted = Number(new URLSearchParams(location.search).get('step'));
     if (wanted >= 2 && wanted <= lastStep()) state.step = wanted;
-    else if (canRate()) state.step = 5;
     render();
     if (state.notice) toast(state.notice, 'warn');
   } catch (err) {

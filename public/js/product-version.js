@@ -9,13 +9,27 @@ import {
   componentIssues,
   normalizeComponents,
   startNextVersion,
+  isSetupOptional,
+  canMguSetUp,
+  lobsOf,
 } from './product-model.js';
+import { getRole } from './role.js';
 
 const el = (id) => document.getElementById(id);
-const versionId = new URLSearchParams(location.search).get('id');
+// ?id= opens a product version (the carrier's); ?dv= opens a copy distributed to an organisation.
+const params = new URLSearchParams(location.search);
+const versionId = params.get('id');
+const distId = params.get('dv');
+const isDist = Boolean(distId);
+const versionApi = () => api(isDist ? 'distributed_versions' : 'product_versions');
 
 const state = { product: null, version: null, library: [], classes: [], open: new Set(), dirty: false };
-const readOnly = () => state.version?.status === 'Published';
+// A distributed copy can only be changed by the MGU setting up its fronting product.
+const readOnly = () => (isDist ? !canMguSetUp(state.version, getRole()) : state.version?.status === 'Published');
+// Only the carrier may leave the setup of a fronting product unfinished.
+const optional = () => !isDist && isSetupOptional(state.product);
+// Distributed copies carry their name in `version`; the page shows it where a product version shows its label.
+const withLabel = (v) => (isDist ? ((v.label ??= v.version), v) : v);
 const components = () => state.version.components;
 
 // ---- feedback ----
@@ -40,7 +54,7 @@ const showErrors = (messages) => {
 
 const showSaveState = () => {
   const node = el('saveState');
-  if (readOnly()) node.textContent = 'Published · read-only';
+  if (readOnly()) node.textContent = isDist ? 'Read-only' : 'Published · read-only';
   else if (state.dirty) node.innerHTML = '<span class="dirty">● Unsaved changes</span>';
   else node.textContent = 'All changes saved';
 };
@@ -81,7 +95,7 @@ const relationCell = (cov, klass, ci, ki) => {
 
 const coverageCards = (klass, ci, ki) => {
   const attached = new Map(klass.coverages.map((c) => [c.coverageId, c]));
-  if (!state.library.length) return '<div class="wiz-note">The coverage library is empty. <a href="/coverage-form.html">Create coverages</a> first.</div>';
+  if (!state.library.length) return `<div class="wiz-note">The coverage library is empty. ${isDist ? 'Ask the carrier to create coverages.' : '<a href="/coverage-form.html">Create coverages</a> first.'}</div>`;
   const term = state.covQuery.trim().toLowerCase();
   return `<div class="cov-grid" data-covgrid>${state.library
     .map((l) => {
@@ -116,11 +130,11 @@ const addClassBar = (comp, ci) => {
   return `<div class="field-group">
     <label for="newclass-${ci}" style="font-size:10px;font-weight:600">Add a class of business</label>
     <div class="toolbar" style="margin-top:6px">
-      <input class="search-box" id="newclass-${ci}" data-classinput="${ci}" list="classes-${ci}" maxlength="60" autocomplete="off" placeholder="Type to search classes of business, or enter a new name">
+      <input class="search-box" id="newclass-${ci}" data-classinput="${ci}" list="classes-${ci}" maxlength="60" autocomplete="off" placeholder="Type to search classes of business${isDist ? '' : ', or enter a new name'}">
       <datalist id="classes-${ci}">${free.map((c) => `<option value="${esc(c.name)}"></option>`).join('')}</datalist>
       <button class="action primary" type="button" data-act="add-class" data-ci="${ci}">+ Add class of business</button>
     </div>
-    <p class="hint-line" id="classhint-${ci}">${free.length ? `${plural(free.length, 'existing class of business', 'existing classes of business')} available. A name that doesn't exist yet creates a new class of business.` : 'A name that doesn\'t exist yet creates a new class of business.'}</p>
+    <p class="hint-line" id="classhint-${ci}">${free.length ? `${plural(free.length, 'existing class of business', 'existing classes of business')} available. ` : ''}${isDist ? 'Only the carrier can create a new class of business.' : 'A name that doesn\'t exist yet creates a new class of business.'}</p>
   </div>`;
 };
 
@@ -128,7 +142,7 @@ const componentTile = (comp, ci) => {
   const issues = componentIssues(comp);
   const covs = comp.classes.reduce((n, k) => n + k.coverages.length, 0);
   return `<button type="button" class="comp-tile" data-act="sel-comp" data-ci="${ci}" aria-pressed="${comp.id === state.selComp}">
-    <span class="row"><strong>${esc(comp.name) || 'Untitled component'}</strong><span class="pill ${issues.length ? 'warn' : 'ok'}">${issues.length ? `Needs ${esc(issues[0])}` : 'Ready'}</span></span>
+    <span class="row"><strong>${esc(comp.name) || 'Untitled component'}</strong><span class="pill ${!issues.length ? 'ok' : optional() ? 'off' : 'warn'}">${!issues.length ? 'Ready' : optional() ? 'Optional' : `Needs ${esc(issues[0])}`}</span></span>
     <span class="meta">${esc(comp.lob || 'No line of business')} · ${plural(comp.classes.length, 'class', 'classes')} · ${plural(covs, 'coverage')}</span>
   </button>`;
 };
@@ -147,13 +161,13 @@ const componentEditor = (comp, ci) => {
   const ki = selectedKi(comp);
   return `<section class="comp-edit" aria-label="${esc(comp.name)}"><fieldset class="plain"${readOnly() ? ' disabled' : ''} style="margin:0;padding:0;border:0;min-width:0">
     <div class="comp-edit-head">
-      <div class="field"><label for="cn-${ci}">Component name *</label>
-        <input class="search-box" id="cn-${ci}" data-comp="${ci}" data-f="name" maxlength="60" value="${esc(comp.name)}" style="width:100%"></div>
-      <div class="field"><label for="cl-${ci}">Line of business *</label>
+      <div class="field"><label for="cl-${ci}">Line of business${optional() ? '' : ' *'}</label>
         <select class="search-box" id="cl-${ci}" data-comp="${ci}" data-f="lob" style="width:100%">
           <option value="">Select line of business</option>
           ${LOBS.map((l) => `<option${comp.lob === l ? ' selected' : ''}>${l}</option>`).join('')}
         </select></div>
+      <div class="field"><label for="cn-${ci}">Component name${optional() ? '' : ' *'}</label>
+        <input class="search-box" id="cn-${ci}" data-comp="${ci}" data-f="name" maxlength="60" value="${esc(comp.name)}" style="width:100%"></div>
       ${readOnly() ? '' : `<button class="action" type="button" data-act="del-comp" data-ci="${ci}">Remove component</button>`}
     </div>
     <div class="class-tabs" role="tablist" aria-label="Classes of business">
@@ -172,12 +186,16 @@ const rail = () => {
   const items = [
     `<li><span class="dot">✓</span><span>States selected<small>${states === US_STATES.length ? `All ${states} states` : plural(states, 'state')}</small></span></li>`,
   ];
+  // Something not filled in yet: a warning, unless the product's setup is optional.
+  const todo = (title, text) => (optional()
+    ? `<li><span class="dot off">–</span><span>${title}<small>Optional</small></span></li>`
+    : `<li><span class="dot warn">!</span><span>${title}<small class="warn-t">${text}</small></span></li>`);
   components().forEach((c) => {
-    if (!c.classes.length) items.push(`<li><span class="dot warn">!</span><span>${esc(c.name) || 'Untitled component'}<small class="warn-t">Add a class of business and coverages</small></span></li>`);
+    if (!c.classes.length) items.push(todo(esc(c.name) || 'Untitled component', 'Add a class of business and coverages'));
     c.classes.forEach((k) => {
       items.push(k.coverages.length
-        ? `<li><span class="dot">✓</span><span>${esc(c.name)} · ${esc(k.name)}<small>${plural(k.coverages.length, 'coverage')} attached</small></span></li>`
-        : `<li><span class="dot warn">!</span><span>${esc(c.name)} · ${esc(k.name)}<small class="warn-t">Attach at least one coverage</small></span></li>`);
+        ? `<li><span class="dot">✓</span><span>${esc(c.name) || 'Untitled component'} · ${esc(k.name)}<small>${plural(k.coverages.length, 'coverage')} attached</small></span></li>`
+        : todo(`${esc(c.name) || 'Untitled component'} · ${esc(k.name)}`, 'Attach at least one coverage'));
     });
   });
   const pct = Math.round((states / US_STATES.length) * 100);
@@ -191,16 +209,17 @@ const rail = () => {
 const render = () => {
   const { product, version } = state;
   document.title = `${product.name} ${version.label} · VeriDex Product Studio`;
+  const arrangement = (isDist && version.arrangement) || product.arrangement;
   el('crumbProduct').textContent = product.name;
   el('crumbVersion').textContent = version.label;
   el('title').textContent = `${product.name} · ${version.label}`;
-  el('subtitle').textContent = `${product.productId} · ${product.carrier} · ${product.arrangement}`;
+  el('subtitle').textContent = `${product.productId} · ${product.carrier} · ${arrangement}`;
   el('status').textContent = version.status;
   el('saveDraft').hidden = readOnly();
-  el('newVersion').hidden = !readOnly();
-  // Fronting products are rated by the MGU: no rater, factors or formula steps for the carrier.
+  el('newVersion').hidden = isDist || !readOnly();
+  // Fronting products are rated by the MGU: no rater, factors or formula steps on the carrier's own version.
   document.querySelectorAll('[data-goto]').forEach((link) => {
-    if (Number(link.dataset.goto) < 5 || product.arrangement !== 'Fronting') return;
+    if (isDist || Number(link.dataset.goto) < 5 || arrangement !== 'Fronting') return;
     const step = link.closest('.step');
     step.hidden = true;
     step.previousElementSibling.hidden = true;
@@ -209,7 +228,7 @@ const render = () => {
   if (!components().some((c) => c.id === state.selComp)) state.selComp = components()[0]?.id ?? null;
   const ci = components().findIndex((c) => c.id === state.selComp);
   el('components').innerHTML =
-    (readOnly() ? '<div class="notice-bar"><div class="notice-content"><strong>This version is published and read-only.</strong><p>Create a new version to make changes.</p></div></div>' : '') +
+    (readOnly() ? `<div class="notice-bar"><div class="notice-content"><strong>${isDist ? 'This distributed version is read-only.' : 'This version is published and read-only.'}</strong><p>${isDist ? 'Only the MGU a fronting product was distributed to can set it up.' : 'Create a new version to make changes.'}</p></div></div>` : '') +
     `<div class="ws-cols"><div class="ws-main">
       <section class="comp-switch" aria-label="Components">${components().map(componentTile).join('')}${readOnly() ? '' : '<button type="button" class="comp-add" data-act="add-comp">+ Add component</button>'}</section>
       ${ci >= 0 ? componentEditor(components()[ci], ci) : '<div class="ws-panel"><div class="wiz-note">No components yet. Add your first one — for example “Auto Liability” on Commercial Auto.</div></div>'}
@@ -219,17 +238,20 @@ const render = () => {
 
 // ---- persistence ----
 const save = async () => {
-  state.version = await api('product_versions').update(state.version.id, { components: components(), jurisdiction: state.version.jurisdiction, updatedAt: new Date().toISOString() });
+  const lineOfBusiness = lobsOf(components()).join(', ');
+  // The MGU's changes stay on its own copy, and reopen a setup it had marked complete.
+  const changes = { components: components(), jurisdiction: state.version.jurisdiction, updatedAt: new Date().toISOString(), ...(isDist ? { lineOfBusiness, ratingStatus: 'In progress' } : {}) };
+  state.version = withLabel(await versionApi().update(state.version.id, changes));
   normalizeComponents(components());
-  if (state.product.status === 'Draft') {
-    const lobs = [...new Set(components().map((c) => c.lob).filter(Boolean))].join(', ');
-    state.product = await api('products').update(state.product.id, { lineOfBusiness: lobs, version: state.version.label });
+  if (!isDist && state.product.status === 'Draft') {
+    state.product = await api('products').update(state.product.id, { lineOfBusiness, version: state.version.label });
   }
   markClean();
 };
 
 const validate = () => {
   const errors = [];
+  if (optional()) return errors;
   if (!components().length) errors.push('Add at least one component.');
   components().forEach((c, i) => {
     const issues = componentIssues(c);
@@ -262,10 +284,10 @@ const detach = (klass, coverageId) => {
   return true;
 };
 
-const configUrl = () => `/coverage-config.html?id=${encodeURIComponent(state.version.id)}`;
+const configUrl = () => `/coverage-config.html?${isDist ? 'dv' : 'id'}=${encodeURIComponent(state.version.id)}`;
 // True once the user has entered anything for a coverage, so removing it deserves a confirmation.
 const isConfigured = (cov) =>
-  Boolean(cov.limits?.some((l) => l.name || l.amount) || cov.deductibles?.length || cov.terms || cov.questions?.length || cov.forms?.length || cov.riskObjectTypes?.length);
+  Boolean(cov.limits?.some((l) => l.name || l.amount) || cov.deductibles?.length || cov.questions?.length || cov.forms?.length || cov.riskObjectTypes?.length);
 
 // ---- events ----
 const host = el('components');
@@ -290,7 +312,9 @@ host.addEventListener('input', (event) => {
         ? comp.classes.some((k) => k.classId === match.id)
           ? 'Already in this component.'
           : `Existing class of business “${match.name}” will be added.`
-        : `“${t.value.trim()}” doesn't exist yet — it will be created as a new class of business.`;
+        : isDist
+          ? `“${t.value.trim()}” doesn't exist. Ask the carrier to create it.`
+          : `“${t.value.trim()}” doesn't exist yet — it will be created as a new class of business.`;
   }
 });
 
@@ -376,9 +400,7 @@ host.addEventListener('click', async (event) => {
         state.adding = false;
         markDirty();
         render();
-        const input = host.querySelector('[data-f="name"]');
-        input?.focus();
-        return input?.select();
+        return host.querySelector('[data-f="lob"]')?.focus(); // line of business is asked first
       }
       case 'unpick':
         if (!detach(comp.classes[ki], btn.dataset.cov)) return;
@@ -407,6 +429,8 @@ host.addEventListener('click', async (event) => {
         if (!name) return showErrors(['Type a class of business name to add or create.']);
         let cls = state.classes.find((c) => c.name.toLowerCase() === name.toLowerCase());
         if (cls && comp.classes.some((k) => k.classId === cls.id)) return showErrors([`“${cls.name}” is already in this component.`]);
+        // Classes of business are the carrier's shared list.
+        if (!cls && isDist) return showErrors([`“${name}” is not an existing class of business. Ask the carrier to create it.`]);
         if (!cls) {
           cls = await api('class_of_business').create({ name, description: '', forms: [] });
           state.classes.push(cls);
@@ -484,8 +508,12 @@ window.addEventListener('beforeunload', (event) => {
 // ---- init ----
 (async () => {
   try {
-    if (!versionId) throw new Error('No product version specified.');
-    state.version = await api('product_versions').get(versionId);
+    if (!versionId && !distId) throw new Error('No product version specified.');
+    const role = getRole();
+    if (role.role === 'MGU' && !isDist) return location.replace('/');
+    state.version = withLabel(await versionApi().get(distId ?? versionId));
+    // An MGU may open what was distributed to it, and what it passed on itself (read only).
+    if (isDist && role.role === 'MGU' && state.version.organisationId !== role.orgId && state.version.distributedBy?.orgId !== role.orgId) throw new Error('This version was not distributed to your organisation.');
     const [product, coverages, classes] = await Promise.all([
       api('products').get(state.version.productRef),
       api('coverages').list(),

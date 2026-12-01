@@ -29,6 +29,7 @@
 .ws-check li{display:flex;gap:10px;align-items:flex-start}
 .ws-check .dot{flex:none;width:18px;height:18px;border-radius:50%;display:grid;place-items:center;font-size:10px;font-weight:700;background:#2e7d52;color:#fff}
 .ws-check .dot.warn{background:#fff4d6;border:2px solid #c98a00;color:#8a5a00}
+.ws-check .dot.off{background:#c5cfdb}
 .ws-check small{display:block;color:#5a6c80;font-size:10px}.ws-check .warn-t{color:#8a5a00}
 
 /* ---- Component switcher ---- */
@@ -100,6 +101,7 @@
 .cc-node .dot{flex:none;width:9px;height:9px;border-radius:50%;background:#e0a020}.cc-node .dot.ok{background:#2e7d52}
 .cc-node .nm{flex:1 1 auto;min-width:0;font-weight:500}
 .cc-node .tag{flex:none;font-size:10px;font-weight:600;color:#8a5a00}.cc-node .tag.ok{color:#1f6b43}
+.cc-node .dot.off{background:#c5cfdb}.cc-node .tag.off{color:#5a6c80}
 .cc-detail{flex:999 1 520px;min-width:0;background:#fff;border:1px solid #dce3eb;border-radius:8px;overflow:hidden}
 .cc-head{padding:16px 20px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;border-bottom:1px solid #eaeef3}
 .cc-head h2{margin:0 0 4px;font-size:17px}.cc-head .sub{font-size:11px;color:#5a6c80}

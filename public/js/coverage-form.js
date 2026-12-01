@@ -114,8 +114,13 @@ function mountPicker() {
 // A universal coverage is a pre-defined standard coverage that already knows which Acord fields belong to it.
 const universalOf = (code) => state.universal.find((u) => u.code === code);
 
+// A universal coverage is a template: any number of coverages can be created from it.
 const renderUniversal = () => {
-  const taken = new Set(state.rows.filter((r) => r.id !== editingId).map((r) => r.universalCoverage?.code).filter(Boolean));
+  const others = state.rows.filter((r) => r.id !== editingId);
+  const used = (code) => {
+    const n = others.filter((r) => r.universalCoverage?.code === code).length;
+    return n ? ` — used by ${n} ${n === 1 ? 'coverage' : 'coverages'}` : '';
+  };
   const groups = [...new Set(state.universal.map((u) => u.group))];
   el('fUniversal').innerHTML =
     '<option value="">Custom coverage (not from the universal list)</option>' +
@@ -123,10 +128,18 @@ const renderUniversal = () => {
       .map(
         (g) => `<optgroup label="${esc(g)}">${state.universal
           .filter((u) => u.group === g)
-          .map((u) => `<option value="${esc(u.code)}"${u.code === state.universalCode ? ' selected' : ''}${taken.has(u.code) ? ' disabled' : ''}>${esc(u.name)} (${esc(u.code)})${taken.has(u.code) ? ' — already added' : ''}</option>`)
+          .map((u) => `<option value="${esc(u.code)}"${u.code === state.universalCode ? ' selected' : ''}>${esc(u.name)} (${esc(u.code)})${used(u.code)}</option>`)
           .join('')}</optgroup>`,
       )
       .join('');
+};
+
+// Coverage names must stay unique, so a repeat of a template's name gets the next free number.
+const freeName = (base) => {
+  const taken = new Set(state.rows.filter((r) => r.id !== editingId).map((r) => normalise(r.name)));
+  let name = base;
+  for (let n = 2; taken.has(normalise(name)); n += 1) name = `${base} ${n}`;
+  return name;
 };
 
 // Attach the universal coverage's forms, keeping only its fields: everything else on the form is excluded.
@@ -148,12 +161,14 @@ el('fUniversal').addEventListener('change', async (event) => {
     el('universalHint').textContent = 'Custom coverage: choose its Acord forms below.';
     return;
   }
-  form.elements.name.value = u.name;
+  const name = freeName(u.name);
+  form.elements.name.value = name;
   await attachUniversal(u);
   mountPicker();
-  el('universalHint').textContent = u.forms.length
+  const attached = u.forms.length
     ? `Attached ${u.forms.length === 1 ? '1 Acord form' : `${u.forms.length} Acord forms`} for ${u.code}. Use “Customize fields” or “Edit form” below to change them for this coverage.`
     : `${u.code} has no Acord fields yet. Attach forms below if needed.`;
+  el('universalHint').textContent = name === u.name ? attached : `A coverage named “${u.name}” already exists, so this one is named “${name}”. Change the name if you like. ${attached}`;
 });
 
 /* ---------- configuration options ---------- */

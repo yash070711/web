@@ -4528,5 +4528,1213 @@
     ],
     "createdAt": "2026-10-27T11:59:15.249Z",
     "id": "160801f4-4c8f-450a-9798-f4c9f3285d35"
+  },
+  {
+    "formId": "acord-99",
+    "number": 1,
+    "name": "ACORD 99",
+    "description": "Insured and policy details.",
+    "layout": "stacked",
+    "status": "Draft",
+    "sections": [
+      {
+        "id": "acord99-main",
+        "title": "Insured",
+        "columns": 2,
+        "questions": [
+          {
+            "id": "insured-name",
+            "type": "text",
+            "label": "Insured Name/DBA",
+            "help": "",
+            "required": true,
+            "options": [],
+            "uses": {
+              "eligibility": false,
+              "rating": false,
+              "account": false
+            }
+          },
+          {
+            "id": "mailing-address",
+            "type": "text",
+            "label": "Mailing Address",
+            "help": "",
+            "required": true,
+            "options": [],
+            "uses": {
+              "eligibility": false,
+              "rating": false,
+              "account": false
+            }
+          },
+          {
+            "id": "mailing-city",
+            "type": "text",
+            "label": "Mailing City",
+            "help": "",
+            "required": false,
+            "options": [],
+            "uses": {
+              "eligibility": false,
+              "rating": false,
+              "account": false
+            }
+          },
+          {
+            "id": "mailing-state",
+            "type": "text",
+            "label": "Mailing State",
+            "help": "",
+            "required": false,
+            "options": [],
+            "uses": {
+              "eligibility": false,
+              "rating": false,
+              "account": false
+            }
+          },
+          {
+            "id": "mailing-zip",
+            "type": "text",
+            "label": "Mailing Zip Code",
+            "help": "",
+            "required": true,
+            "options": [],
+            "uses": {
+              "eligibility": false,
+              "rating": false,
+              "account": false
+            }
+          },
+          {
+            "id": "effective-date",
+            "type": "date",
+            "label": "Policy Effective Date",
+            "help": "",
+            "required": false,
+            "options": [],
+            "uses": {
+              "eligibility": false,
+              "rating": false,
+              "account": false
+            }
+          },
+          {
+            "id": "policy-type",
+            "type": "dropdown",
+            "label": "Policy Type",
+            "help": "",
+            "required": true,
+            "options": [
+              "New Business",
+              "Renewal"
+            ],
+            "uses": {
+              "eligibility": false,
+              "rating": false,
+              "account": true
+            }
+          },
+          {
+            "help": "Renewals only. Yes only if, in the previous policy period: written on Southlake or Westlake Specialty paper, loss ratio under 50%, no more than 2 cancellations, no unreported vehicles or drivers, and no cooperation issues.",
+            "required": false,
+            "options": [],
+            "id": "renewal-discount-eligible",
+            "type": "yesno",
+            "label": "Eligible for Renewal Discount?",
+            "uses": {
+              "eligibility": false,
+              "rating": false,
+              "account": true
+            }
+          },
+          {
+            "id": "prior-carrier",
+            "type": "text",
+            "label": "Prior Carrier",
+            "help": "",
+            "required": false,
+            "options": [],
+            "uses": {
+              "eligibility": false,
+              "rating": false,
+              "account": false
+            }
+          },
+          {
+            "id": "years-in-business",
+            "type": "dropdown",
+            "label": "Years in Business",
+            "help": "",
+            "required": true,
+            "options": [
+              "New",
+              "1",
+              "2",
+              "3",
+              "4",
+              "5",
+              "6",
+              "7+"
+            ],
+            "uses": {
+              "eligibility": false,
+              "rating": false,
+              "account": true
+            }
+          },
+          {
+            "help": "Trucks and tractors on the policy. Trailers are not counted.",
+            "required": true,
+            "options": [],
+            "id": "power-units",
+            "type": "number",
+            "label": "Number of Power Units",
+            "uses": {
+              "eligibility": false,
+              "rating": true,
+              "account": false
+            }
+          },
+          {
+            "id": "carrier-safety-rating",
+            "type": "dropdown",
+            "label": "Carrier Safety Rating",
+            "help": "",
+            "required": true,
+            "options": [
+              "Satisfactory",
+              "None",
+              "Conditional",
+              "Unsatisfactory"
+            ],
+            "uses": {
+              "eligibility": true,
+              "rating": false,
+              "account": true
+            }
+          },
+          {
+            "id": "fmcsa-alerts",
+            "type": "dropdown",
+            "label": "FMCSA Alerts",
+            "help": "",
+            "required": true,
+            "options": [
+              "0",
+              "1",
+              "2",
+              "3",
+              "4+"
+            ],
+            "uses": {
+              "eligibility": false,
+              "rating": false,
+              "account": true
+            }
+          },
+          {
+            "id": "requires-icc-filing",
+            "type": "dropdown",
+            "label": "Requires ICC Filing",
+            "help": "",
+            "required": true,
+            "options": [
+              "Yes",
+              "No"
+            ],
+            "uses": {
+              "eligibility": false,
+              "rating": false,
+              "account": true
+            }
+          },
+          {
+            "id": "dashcams",
+            "type": "dropdown",
+            "label": "Dashcams?",
+            "help": "",
+            "required": true,
+            "options": [
+              "No Dashcams",
+              "YES - Non-Preferred Vendors",
+              "YES - Preferred Vendors"
+            ],
+            "uses": {
+              "eligibility": false,
+              "rating": true,
+              "account": false
+            }
+          },
+          {
+            "id": "oos-vehicles",
+            "type": "dropdown",
+            "label": "Out of Service Violations - Vehicles",
+            "help": "",
+            "required": true,
+            "options": [
+              "No Inspections",
+              "≤10%",
+              ">10% and ≤15%",
+              ">15% and ≤20%",
+              ">20% and ≤30%",
+              ">30% and ≤40%",
+              ">40% and ≤50%",
+              ">50%"
+            ],
+            "uses": {
+              "eligibility": false,
+              "rating": false,
+              "account": true
+            }
+          },
+          {
+            "id": "oos-drivers",
+            "type": "dropdown",
+            "label": "Out of Service Violations - Drivers",
+            "help": "",
+            "required": true,
+            "options": [
+              "No Inspections",
+              "≤4%",
+              ">4% and ≤8%",
+              ">8% and ≤12%",
+              ">12% and ≤18%",
+              ">18% and ≤25%",
+              ">25% and ≤33%",
+              ">33%"
+            ],
+            "uses": {
+              "eligibility": false,
+              "rating": false,
+              "account": true
+            }
+          },
+          {
+            "id": "loss-frequency",
+            "type": "dropdown",
+            "label": "Loss Frequency (Most recent 3 years)",
+            "help": "",
+            "required": true,
+            "options": [
+              "No Loss Data",
+              ">=0% and <=10% (1 to 5 Unit Account)",
+              ">=0% and <=10% (6 to 10 Unit Account)",
+              ">=0% and <=10% (11 to 25 Unit Account)",
+              ">=0% and <=10% (26 to 49 Unit Account)",
+              ">=0% and <=10% (50+ Unit Account)",
+              ">10 and <=15% (1 to 5 Unit Account)",
+              ">10 and <=15% (6 to 10 Unit Account)",
+              ">10 and <=15% (11 to 25 Unit Account)",
+              ">10 and <=15% (26 to 49 Unit Account)",
+              ">10 and <=15% (50+ Unit Account)",
+              ">15 and <=20% (1 to 5 Unit Account)",
+              ">15 and <=20% (6 to 10 Unit Account)",
+              ">15 and <=20% (11 to 25 Unit Account)",
+              ">15 and <=20% (26 to 49 Unit Account)",
+              ">15 and <=20% (50+ Unit Account)",
+              ">20% and <=24% (1 to 5 Unit Account)",
+              ">20% and <=24% (6 to 10 Unit Account)",
+              ">20% and <=24% (11 to 25 Unit Account)",
+              ">20% and <=24% (26 to 49 Unit Account)",
+              ">20% and <=24% (50+ Unit Account)",
+              ">24% and <=26% (1 to 5 Unit Account)",
+              ">24% and <=26% (6 to 10 Unit Account)",
+              ">24% and <=26% (11 to 25 Unit Account)",
+              ">24% and <=26% (26 to 49 Unit Account)",
+              ">24% and <=26% (50+ Unit Account)",
+              ">26% and <=40% (1 to 5 Unit Account)",
+              ">26% and <=40% (6 to 10 Unit Account)",
+              ">26% and <=40% (11 to 25 Unit Account)",
+              ">26% and <=40% (26 to 49 Unit Account)",
+              ">26% and <=40% (50+ Unit Account)",
+              ">40% and <=60% (1 to 5 Unit Account)",
+              ">40% and <=60% (6 to 10 Unit Account)",
+              ">40% and <=60% (11 to 25 Unit Account)",
+              ">40% and <=60% (26 to 49 Unit Account)",
+              ">40% and <=60% (50+ Unit Account)",
+              ">60% (1 to 5 Unit Account)",
+              ">60% (6 to 10 Unit Account)",
+              ">60% (11 to 25 Unit Account)",
+              ">60% (26 to 49 Unit Account)",
+              ">60% (50+ Unit Account)"
+            ],
+            "uses": {
+              "eligibility": false,
+              "rating": false,
+              "account": true
+            }
+          }
+        ]
+      },
+      {
+        "id": "acord99-drivers",
+        "title": "Drivers",
+        "columns": 2,
+        "repeatable": true,
+        "itemLabel": "Driver",
+        "questions": [
+          {
+            "id": "driver-age",
+            "type": "number",
+            "label": "Age",
+            "help": "",
+            "required": true,
+            "options": [],
+            "uses": {
+              "eligibility": false,
+              "rating": true,
+              "account": false
+            }
+          },
+          {
+            "id": "driver-license-state",
+            "type": "dropdown",
+            "label": "Driver License State",
+            "help": "",
+            "required": true,
+            "options": [
+              "Alabama",
+              "Alaska",
+              "Arizona",
+              "Arkansas",
+              "California",
+              "Colorado",
+              "Connecticut",
+              "Delaware",
+              "District of Columbia",
+              "Florida",
+              "Georgia",
+              "Hawaii",
+              "Idaho",
+              "Illinois",
+              "Indiana",
+              "Iowa",
+              "Kansas",
+              "Kentucky",
+              "Louisiana",
+              "Maine",
+              "Maryland",
+              "Massachusetts",
+              "Michigan",
+              "Minnesota",
+              "Mississippi",
+              "Missouri",
+              "Montana",
+              "Nebraska",
+              "Nevada",
+              "New Hampshire",
+              "New Jersey",
+              "New Mexico",
+              "New York",
+              "North Carolina",
+              "North Dakota",
+              "Ohio",
+              "Oklahoma",
+              "Oregon",
+              "Pennsylvania",
+              "Rhode Island",
+              "South Carolina",
+              "South Dakota",
+              "Tennessee",
+              "Texas",
+              "Utah",
+              "Vermont",
+              "Virginia",
+              "Washington",
+              "West Virginia",
+              "Wisconsin",
+              "Wyoming",
+              "Foreign"
+            ],
+            "uses": {
+              "eligibility": false,
+              "rating": false,
+              "account": true
+            }
+          },
+          {
+            "id": "driver-cdl-experience",
+            "type": "dropdown",
+            "label": "CDL Experience (Years)",
+            "help": "",
+            "required": true,
+            "options": [
+              "0",
+              "1",
+              "2",
+              "3+"
+            ],
+            "uses": {
+              "eligibility": false,
+              "rating": true,
+              "account": false
+            }
+          },
+          {
+            "id": "driver-has-violations",
+            "type": "yesno",
+            "label": "Violations/Accidents in Past 36 Months?",
+            "help": "",
+            "required": true,
+            "options": [],
+            "uses": {
+              "eligibility": false,
+              "rating": false,
+              "account": false
+            }
+          },
+          {
+            "help": "",
+            "required": true,
+            "options": [
+              "No violations",
+              "Past 12 Months",
+              "Past 12-24 Months",
+              "Past 24-36 Months"
+            ],
+            "id": "driver-latest-violation",
+            "type": "dropdown",
+            "label": "Most Recent Violation",
+            "uses": {
+              "eligibility": false,
+              "rating": true,
+              "account": false
+            }
+          },
+          {
+            "id": "driver-violation-type",
+            "type": "dropdown",
+            "label": "Violation Type",
+            "help": "",
+            "required": false,
+            "options": [
+              "Not At Fault Accident",
+              "At Fault Accident",
+              "Speeding (1-15)",
+              "Speeding (15+)",
+              "Serious Speed or (30+)",
+              "Speed on Down Grade",
+              "Coasting",
+              "Failure to Yield",
+              "Improper Turn",
+              "Driving too Slowly",
+              "Too Fast for Conditions/Unsafe speed for Condition",
+              "Following too Closely",
+              "Failure to Obey Stop Sign or Traffic Device",
+              "Improper Start From Parked Position",
+              "Block Intersection",
+              "Stopping/Parking on Freeway",
+              "Operating Left of Center",
+              "Cellphone Violation",
+              "Failure to Clear Railway/Block Railroad Crossing",
+              "Driving Wrong Way",
+              "Driving While License Suspended/Revoked/Expired",
+              "Reckless Driving/Careless Driving/Inattentive Driving/Negligent Driving/Improper Driving",
+              "Leaving the Scene of Accident",
+              "Street Racing (Speed Contest)",
+              "Drug/Alcohol Related Offenses (DUI,DWI)",
+              "Implied Consent",
+              "Other Minor Violation",
+              "Non-Moving Violation",
+              "Vehicular homicide/manslaughter"
+            ],
+            "uses": {
+              "eligibility": false,
+              "rating": false,
+              "account": false
+            }
+          },
+          {
+            "id": "driver-violations-12",
+            "type": "number",
+            "label": "Number of Violations - In Past 12 Months",
+            "help": "",
+            "required": false,
+            "options": [],
+            "uses": {
+              "eligibility": false,
+              "rating": false,
+              "account": false
+            }
+          },
+          {
+            "id": "driver-violations-12-24",
+            "type": "number",
+            "label": "Number of Violations - In Past 12-24 Months",
+            "help": "",
+            "required": false,
+            "options": [],
+            "uses": {
+              "eligibility": false,
+              "rating": false,
+              "account": false
+            }
+          },
+          {
+            "id": "driver-violations-24-36",
+            "type": "number",
+            "label": "Number of Violations - In Past 24-36 Months",
+            "help": "",
+            "required": false,
+            "options": [],
+            "uses": {
+              "eligibility": false,
+              "rating": false,
+              "account": false
+            }
+          },
+          {
+            "help": "Enter 0 if there are none. Points per violation type (first / each repeat): Not At Fault Accident 0/0; At Fault Accident 2/2; Speeding (1-15) 1/1; Speeding (15+) 2/2; Serious Speed or (30+) 3/6; Speed on Down Grade 1/1; Coasting 1/1; Failure to Yield 1/1; Improper Turn 1/1; Driving too Slowly 1/1; Too Fast for Conditions/Unsafe speed for Condition 1/1; Following too Closely 1/1; Failure to Obey Stop Sign or Traffic Device 1/1; Improper Start From Parked Position 1/1; Block Intersection 1/1; Stopping/Parking on Freeway 1/1; Operating Left of Center 1/1; Cellphone Violation 1/2; Failure to Clear Railway/Block Railroad Crossing 3/3; Driving Wrong Way 3/6; Driving While License Suspended/Revoked/Expired 3/6; Reckless Driving/Careless Driving/Inattentive Driving/Negligent Driving/Improper Driving 5/6; Leaving the Scene of Accident 5/6; Street Racing (Speed Contest) 5/6; Drug/Alcohol Related Offenses (DUI,DWI) 5/6; Implied Consent 5/6; Other Minor Violation 1/1; Non-Moving Violation 0/0; Vehicular homicide/manslaughter 5/6.",
+            "required": true,
+            "options": [],
+            "id": "driver-violation-points",
+            "type": "number",
+            "label": "Total Violation Points (Past 36 Months)",
+            "uses": {
+              "eligibility": false,
+              "rating": true,
+              "account": false
+            }
+          }
+        ]
+      },
+      {
+        "id": "acord99-vehicles",
+        "title": "Vehicles",
+        "columns": 2,
+        "repeatable": true,
+        "itemLabel": "Vehicle",
+        "questions": [
+          {
+            "id": "vehicle-type",
+            "type": "dropdown",
+            "label": "Vehicle Type",
+            "help": "",
+            "required": true,
+            "options": [
+              "Trucks, Tractors And Trailers"
+            ],
+            "uses": {
+              "eligibility": false,
+              "rating": false,
+              "account": false
+            }
+          },
+          {
+            "id": "vehicle-description",
+            "type": "text",
+            "label": "Vehicle Description",
+            "help": "",
+            "required": false,
+            "options": [],
+            "uses": {
+              "eligibility": false,
+              "rating": false,
+              "account": false
+            }
+          },
+          {
+            "id": "garaging-state",
+            "type": "dropdown",
+            "label": "Garaging State",
+            "help": "",
+            "required": true,
+            "options": [
+              "Alabama",
+              "Alaska",
+              "Arizona",
+              "Arkansas",
+              "California",
+              "Colorado",
+              "Connecticut",
+              "Delaware",
+              "District of Columbia",
+              "Florida",
+              "Georgia",
+              "Hawaii",
+              "Idaho",
+              "Illinois",
+              "Indiana",
+              "Iowa",
+              "Kansas",
+              "Kentucky",
+              "Louisiana",
+              "Maine",
+              "Maryland",
+              "Massachusetts",
+              "Michigan",
+              "Minnesota",
+              "Mississippi",
+              "Missouri",
+              "Montana",
+              "Nebraska",
+              "Nevada",
+              "New Hampshire",
+              "New Jersey",
+              "New Mexico",
+              "New York",
+              "North Carolina",
+              "North Dakota",
+              "Ohio",
+              "Oklahoma",
+              "Oregon",
+              "Pennsylvania",
+              "Rhode Island",
+              "South Carolina",
+              "South Dakota",
+              "Tennessee",
+              "Texas",
+              "Utah",
+              "Vermont",
+              "Virginia",
+              "Washington",
+              "West Virginia",
+              "Wisconsin",
+              "Wyoming"
+            ],
+            "uses": {
+              "eligibility": true,
+              "rating": true,
+              "account": false
+            }
+          },
+          {
+            "id": "garaging-zip",
+            "type": "text",
+            "label": "Garaging Zip Code",
+            "help": "",
+            "required": false,
+            "options": [],
+            "uses": {
+              "eligibility": false,
+              "rating": false,
+              "account": false
+            }
+          },
+          {
+            "id": "garaging-city",
+            "type": "text",
+            "label": "Garaging City",
+            "help": "",
+            "required": false,
+            "options": [],
+            "uses": {
+              "eligibility": false,
+              "rating": false,
+              "account": false
+            }
+          },
+          {
+            "id": "model-year",
+            "type": "number",
+            "label": "Model Year",
+            "help": "",
+            "required": true,
+            "options": [],
+            "uses": {
+              "eligibility": false,
+              "rating": true,
+              "account": false
+            }
+          },
+          {
+            "id": "valuation-basis",
+            "type": "dropdown",
+            "label": "Valuation Basis",
+            "help": "",
+            "required": false,
+            "options": [
+              "Original Cost New",
+              "Stated Amount"
+            ],
+            "uses": {
+              "eligibility": false,
+              "rating": false,
+              "account": false
+            }
+          },
+          {
+            "id": "vehicle-value",
+            "type": "currency",
+            "label": "Vehicle Value ($)",
+            "help": "",
+            "required": true,
+            "options": [],
+            "uses": {
+              "eligibility": true,
+              "rating": true,
+              "account": false
+            }
+          },
+          {
+            "id": "naics-code",
+            "type": "dropdown",
+            "label": "NAICS Code",
+            "help": "",
+            "required": true,
+            "options": [
+              "484110 -- General Freight Trucking, Local",
+              "484121 -- General Freight Trucking, Long-Distance, Truckload",
+              "484122 -- General Freight Trucking, Long-Distance, Less Than Truckload",
+              "484220 -- Specialized Freight (except Used Goods) Trucking, Local",
+              "484230 -- Specialized Freight (except Used Goods) Trucking, Long-Distance"
+            ],
+            "uses": {
+              "eligibility": false,
+              "rating": true,
+              "account": false
+            }
+          },
+          {
+            "id": "primary-class",
+            "type": "dropdown",
+            "label": "Primary Class",
+            "help": "",
+            "required": true,
+            "options": [
+              "Light Truck (0-10,000 GVW) / Service Use / Local-Intermediate Radius",
+              "Light Truck (0-10,000 GVW) / Service Use / Long Distance Radius",
+              "Light Truck (0-10,000 GVW) / Retail Use / Local-Intermediate Radius",
+              "Light Truck (0-10,000 GVW) / Retail Use / Long Distance Radius",
+              "Light Truck (0-10,000 GVW) / Commercial Use / Local-Intermediate Radius",
+              "Light Truck (0-10,000 GVW) / Commercial Use / Long Distance Radius",
+              "Medium Truck (10,001-20,000 GVW) / Service Use / Local-Intermediate Radius",
+              "Medium Truck (10,001-20,000 GVW) / Retail Use / Local-Intermediate Radius",
+              "Medium Truck (10,001-20,000 GVW) / Commercial Use / Local-Intermediate Radius",
+              "Heavy Truck (20,001-45,000 GVW) / Service Use / Local-Intermediate Radius",
+              "Heavy Truck (20,001-45,000 GVW) / Retail Use / Local-Intermediate Radius",
+              "Heavy Truck (20,001-45,000 GVW) / Commercial Use / Local-Intermediate Radius",
+              "Heavy Truck-Tractor (20,001-45,000 GVW) / Service Use / Local-Intermediate Radius",
+              "Heavy Truck-Tractor (20,001-45,000 GVW) / Retail Use / Local-Intermediate Radius",
+              "Heavy Truck-Tractor (20,001-45,000 GVW) / Commercial Use / Local-Intermediate Radius",
+              "Extra-Heavy Truck (Over 45,000 GVW) / Local-Intermediate Radius",
+              "Extra-Heavy Truck-Tractor (Over 45,000 GVW) / Local-Intermediate Radius",
+              "Semitrailer / Local-Intermediate Radius",
+              "Trailer / Local-Intermediate Radius",
+              "Service or Utility Trailer / Local-Intermediate Radius",
+              "Medium Truck (10,001-20,000 GVW) / Service Use / Long Distance Radius",
+              "Medium Truck (10,001-20,000 GVW) / Retail Use / Long Distance Radius",
+              "Medium Truck (10,001-20,000 GVW) / Commercial Use / Long Distance Radius",
+              "Heavy Truck (20,001-45,000 GVW) / Service Use / Long Distance Radius",
+              "Heavy Truck (20,001-45,000 GVW) / Retail Use / Long Distance Radius",
+              "Heavy Truck (20,001-45,000 GVW) / Commercial Use / Long Distance Radius",
+              "Heavy Truck-Tractor (20,001-45,000 GVW) / Service Use / Long Distance Radius",
+              "Heavy Truck-Tractor (20,001-45,000 GVW) / Retail Use / Long Distance Radius",
+              "Heavy Truck-Tractor (20,001-45,000 GVW) / Commercial Use / Long Distance Radius",
+              "Extra-Heavy Truck (Over 45,000 GVW) / Long Distance Radius",
+              "Extra-Heavy Truck-Tractor (Over 45,000 GVW) / Long Distance Radius",
+              "Semitrailer / Long Distance Radius",
+              "Trailer / Long Distance Radius",
+              "Service or Utility Trailer / Long Distance Radius"
+            ],
+            "uses": {
+              "eligibility": false,
+              "rating": true,
+              "account": false
+            }
+          },
+          {
+            "id": "trailer-type",
+            "type": "dropdown",
+            "label": "Trailer Type",
+            "help": "Trailers only.",
+            "required": false,
+            "options": [
+              "Reefer",
+              "All Other"
+            ],
+            "uses": {
+              "eligibility": false,
+              "rating": true,
+              "account": false
+            }
+          },
+          {
+            "id": "radius",
+            "type": "dropdown",
+            "label": "Radius",
+            "help": "",
+            "required": true,
+            "options": [
+              "Local-200",
+              "Intermediate-300",
+              "Statewide-500",
+              "Regional-1000",
+              "Long Haul-1001+"
+            ],
+            "dependsOn": {
+              "question": "primary-class",
+              "allowed": {
+                "Light Truck (0-10,000 GVW) / Service Use / Local-Intermediate Radius": [
+                  "Local-200",
+                  "Intermediate-300"
+                ],
+                "Light Truck (0-10,000 GVW) / Service Use / Long Distance Radius": [
+                  "Statewide-500",
+                  "Regional-1000",
+                  "Long Haul-1001+"
+                ],
+                "Light Truck (0-10,000 GVW) / Retail Use / Local-Intermediate Radius": [
+                  "Local-200",
+                  "Intermediate-300"
+                ],
+                "Light Truck (0-10,000 GVW) / Retail Use / Long Distance Radius": [
+                  "Statewide-500",
+                  "Regional-1000",
+                  "Long Haul-1001+"
+                ],
+                "Light Truck (0-10,000 GVW) / Commercial Use / Local-Intermediate Radius": [
+                  "Local-200",
+                  "Intermediate-300"
+                ],
+                "Light Truck (0-10,000 GVW) / Commercial Use / Long Distance Radius": [
+                  "Statewide-500",
+                  "Regional-1000",
+                  "Long Haul-1001+"
+                ],
+                "Medium Truck (10,001-20,000 GVW) / Service Use / Local-Intermediate Radius": [
+                  "Local-200",
+                  "Intermediate-300"
+                ],
+                "Medium Truck (10,001-20,000 GVW) / Retail Use / Local-Intermediate Radius": [
+                  "Local-200",
+                  "Intermediate-300"
+                ],
+                "Medium Truck (10,001-20,000 GVW) / Commercial Use / Local-Intermediate Radius": [
+                  "Local-200",
+                  "Intermediate-300"
+                ],
+                "Heavy Truck (20,001-45,000 GVW) / Service Use / Local-Intermediate Radius": [
+                  "Local-200",
+                  "Intermediate-300"
+                ],
+                "Heavy Truck (20,001-45,000 GVW) / Retail Use / Local-Intermediate Radius": [
+                  "Local-200",
+                  "Intermediate-300"
+                ],
+                "Heavy Truck (20,001-45,000 GVW) / Commercial Use / Local-Intermediate Radius": [
+                  "Local-200",
+                  "Intermediate-300"
+                ],
+                "Heavy Truck-Tractor (20,001-45,000 GVW) / Service Use / Local-Intermediate Radius": [
+                  "Local-200",
+                  "Intermediate-300"
+                ],
+                "Heavy Truck-Tractor (20,001-45,000 GVW) / Retail Use / Local-Intermediate Radius": [
+                  "Local-200",
+                  "Intermediate-300"
+                ],
+                "Heavy Truck-Tractor (20,001-45,000 GVW) / Commercial Use / Local-Intermediate Radius": [
+                  "Local-200",
+                  "Intermediate-300"
+                ],
+                "Extra-Heavy Truck (Over 45,000 GVW) / Local-Intermediate Radius": [
+                  "Local-200",
+                  "Intermediate-300"
+                ],
+                "Extra-Heavy Truck-Tractor (Over 45,000 GVW) / Local-Intermediate Radius": [
+                  "Local-200",
+                  "Intermediate-300"
+                ],
+                "Semitrailer / Local-Intermediate Radius": [
+                  "Local-200",
+                  "Intermediate-300"
+                ],
+                "Trailer / Local-Intermediate Radius": [
+                  "Local-200",
+                  "Intermediate-300"
+                ],
+                "Service or Utility Trailer / Local-Intermediate Radius": [
+                  "Local-200",
+                  "Intermediate-300"
+                ],
+                "Medium Truck (10,001-20,000 GVW) / Service Use / Long Distance Radius": [
+                  "Statewide-500",
+                  "Regional-1000",
+                  "Long Haul-1001+"
+                ],
+                "Medium Truck (10,001-20,000 GVW) / Retail Use / Long Distance Radius": [
+                  "Statewide-500",
+                  "Regional-1000",
+                  "Long Haul-1001+"
+                ],
+                "Medium Truck (10,001-20,000 GVW) / Commercial Use / Long Distance Radius": [
+                  "Statewide-500",
+                  "Regional-1000",
+                  "Long Haul-1001+"
+                ],
+                "Heavy Truck (20,001-45,000 GVW) / Service Use / Long Distance Radius": [
+                  "Statewide-500",
+                  "Regional-1000",
+                  "Long Haul-1001+"
+                ],
+                "Heavy Truck (20,001-45,000 GVW) / Retail Use / Long Distance Radius": [
+                  "Statewide-500",
+                  "Regional-1000",
+                  "Long Haul-1001+"
+                ],
+                "Heavy Truck (20,001-45,000 GVW) / Commercial Use / Long Distance Radius": [
+                  "Statewide-500",
+                  "Regional-1000",
+                  "Long Haul-1001+"
+                ],
+                "Heavy Truck-Tractor (20,001-45,000 GVW) / Service Use / Long Distance Radius": [
+                  "Statewide-500",
+                  "Regional-1000",
+                  "Long Haul-1001+"
+                ],
+                "Heavy Truck-Tractor (20,001-45,000 GVW) / Retail Use / Long Distance Radius": [
+                  "Statewide-500",
+                  "Regional-1000",
+                  "Long Haul-1001+"
+                ],
+                "Heavy Truck-Tractor (20,001-45,000 GVW) / Commercial Use / Long Distance Radius": [
+                  "Statewide-500",
+                  "Regional-1000",
+                  "Long Haul-1001+"
+                ],
+                "Extra-Heavy Truck (Over 45,000 GVW) / Long Distance Radius": [
+                  "Statewide-500",
+                  "Regional-1000",
+                  "Long Haul-1001+"
+                ],
+                "Extra-Heavy Truck-Tractor (Over 45,000 GVW) / Long Distance Radius": [
+                  "Statewide-500",
+                  "Regional-1000",
+                  "Long Haul-1001+"
+                ],
+                "Semitrailer / Long Distance Radius": [
+                  "Statewide-500",
+                  "Regional-1000",
+                  "Long Haul-1001+"
+                ],
+                "Trailer / Long Distance Radius": [
+                  "Statewide-500",
+                  "Regional-1000",
+                  "Long Haul-1001+"
+                ],
+                "Service or Utility Trailer / Long Distance Radius": [
+                  "Statewide-500",
+                  "Regional-1000",
+                  "Long Haul-1001+"
+                ]
+              }
+            },
+            "uses": {
+              "eligibility": false,
+              "rating": true,
+              "account": false
+            }
+          },
+          {
+            "id": "annual-miles",
+            "type": "dropdown",
+            "label": "Annual Miles Driven",
+            "help": "",
+            "required": true,
+            "options": [
+              "0 - 25,000",
+              "25,001 - 50,000",
+              "50,001 - 75,000",
+              "75,001 - 100,000",
+              "100,001 - 125,000",
+              "125,001 - 150,000",
+              "150,001+"
+            ],
+            "uses": {
+              "eligibility": false,
+              "rating": true,
+              "account": false
+            }
+          },
+          {
+            "id": "secondary-class",
+            "type": "dropdown",
+            "label": "Secondary Class",
+            "help": "",
+            "required": true,
+            "options": [
+              "Truckers -- Common Carriers",
+              "Truckers -- Contract Carriers (Other than Chemical or Iron and Steel Haulers)",
+              "Truckers -- Contract Carriers Hauling Chemicals",
+              "Truckers -- Contract Carriers Hauling Iron and Steel",
+              "Truckers -- Exempt Carriers (Other than Livestock Haulers)",
+              "Truckers -- Exempt Carriers Hauling Livestock",
+              "Truckers -- Carriers Engaged in both Private Carriage and Transporting Goods, Materials or Commodities for Others",
+              "Truckers -- Tow Trucks For Hire",
+              "Truckers -- Movers",
+              "Truckers -- Owned TTT that the insured leases/rents to others to use in trucking ops. and insured has agreed, in writing, to provide primary covg. and to hold the lessee harmless",
+              "Truckers -- All Other Truckers"
+            ],
+            "uses": {
+              "eligibility": false,
+              "rating": true,
+              "account": false
+            }
+          },
+          {
+            "id": "rating-class",
+            "type": "dropdown",
+            "label": "Rating Class",
+            "help": "",
+            "required": true,
+            "options": [
+              "Auto or Boat Hauling",
+              "Container/Intermodal Hauling",
+              "Courier-Specialized Delivery",
+              "Agricultural Goods Hauling",
+              "Dry Van or Box - Double Trailer",
+              "Dry Van or Box - Single Trailer",
+              "Sand & Gravel Dumping",
+              "Dumping - Coal",
+              "Flatbed",
+              "Livestock",
+              "Log or Pulp Hauling",
+              "Mobile Home Hauling",
+              "Refrigerated Goods",
+              "Special Type Operations - Oversize/Overweight (STP)",
+              "Tanker - Fuel",
+              "Tanker - Liquids or Compressed Gases",
+              "Towing and Recovery - Loaded GVW 20,000 or less",
+              "Towing and Recovery - Loaded GVW 20,001- 45,000",
+              "Towing and Recovery - Loaded GVW over 45,000",
+              "Waste or Garbage",
+              "Oilfield Equipment (STP)",
+              "Roll-Offs (For hire and Commercial only)",
+              "Concrete Pumpers, Redi-Mix, Mix-in-Transit (STP)",
+              "Frac Sand - Clean (STP)",
+              "Frac Sand - Dirty (STP)",
+              "Hot Shots (Dually Pickups only)",
+              "Hay, Grain, Feed Haulers",
+              "Private Fleets (Not for Hire)",
+              "Dirty Dirt"
+            ],
+            "uses": {
+              "eligibility": false,
+              "rating": true,
+              "account": false
+            }
+          },
+          {
+            "id": "coverage-selection",
+            "type": "dropdown",
+            "label": "Liability and Physical Damage on the Same Policy?",
+            "help": "",
+            "required": true,
+            "options": [
+              "Yes",
+              "No"
+            ],
+            "uses": {
+              "eligibility": false,
+              "rating": true,
+              "account": false
+            }
+          },
+          {
+            "id": "liability-occurrence-limit",
+            "type": "dropdown",
+            "label": "Liability Occurrence Limit",
+            "help": "",
+            "required": true,
+            "options": [
+              "$100,000",
+              "$300,000",
+              "$500,000",
+              "$750,000",
+              "$1,000,000",
+              "$1,500,000",
+              "$2,000,000"
+            ],
+            "uses": {
+              "eligibility": false,
+              "rating": true,
+              "account": false
+            }
+          },
+          {
+            "help": "",
+            "required": true,
+            "options": [
+              "None",
+              "Combined Single Limit",
+              "Property Damage Per Accident"
+            ],
+            "id": "liability-deductible-type",
+            "type": "dropdown",
+            "label": "Liability Deductible Type",
+            "uses": {
+              "eligibility": false,
+              "rating": true,
+              "account": false
+            }
+          },
+          {
+            "id": "deductible-type",
+            "type": "dropdown",
+            "label": "Deductible Type",
+            "help": "",
+            "required": false,
+            "options": [
+              "Collision & Comprehensive All Perils"
+            ],
+            "uses": {
+              "eligibility": false,
+              "rating": false,
+              "account": false
+            }
+          },
+          {
+            "id": "deductible-liability",
+            "type": "dropdown",
+            "label": "Deductible Amount - Liability",
+            "help": "",
+            "required": true,
+            "options": [
+              "$0",
+              "$1,000",
+              "$2,500",
+              "$5,000",
+              "$10,000",
+              "$20,000",
+              "$25,000",
+              "$50,000",
+              "$75,000",
+              "$100,000"
+            ],
+            "uses": {
+              "eligibility": false,
+              "rating": true,
+              "account": false
+            }
+          },
+          {
+            "id": "deductible-apd",
+            "type": "dropdown",
+            "label": "Deductible Amount - APD",
+            "help": "",
+            "required": true,
+            "options": [
+              "$1,000",
+              "$2,500",
+              "$5,000",
+              "$7,500",
+              "$10,000",
+              "$15,000",
+              "$20,000"
+            ],
+            "uses": {
+              "eligibility": false,
+              "rating": true,
+              "account": false
+            }
+          }
+        ]
+      }
+    ],
+    "createdAt": "2026-12-01T09:59:22.131Z",
+    "id": "0cc6ea4f-3ba3-486c-a017-8180b718e5a6"
   }
 ]

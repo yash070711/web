@@ -1,54 +1,30 @@
 [
   {
     "productId": "PRD-001",
-    "name": "Test",
-    "description": "NA",
+    "name": "Commercial Trucking Insurance",
+    "description": "Auto liability and physical damage for trucks, tractors and trailers in CA, FL, NY and TX. Rates from the DIGITAL TRUCKING rater (2026-07).",
     "carrier": "Southlake Specialty Insurance Company",
     "arrangement": "Non-fronting",
     "lineOfBusiness": "Commercial Auto",
     "version": "2026.01",
-    "status": "Draft",
-    "createdOn": "Oct 27, 2026",
-    "effectiveDate": "",
-    "id": "67466f83-38b5-4e19-a2b8-b2c93d1cce58"
+    "status": "Published",
+    "createdOn": "Dec 01, 2026",
+    "effectiveDate": "2026-12-01",
+    "id": "6df60a2a-d1da-4fbf-9f36-1b03b3eaed6f",
+    "activeVersionId": "ad8b690d-b620-463a-ae4e-5e149498f38b"
   },
   {
     "productId": "PRD-002",
-    "name": "ABS",
-    "description": "NA1",
+    "name": "tEST",
+    "description": "",
     "carrier": "Southlake Specialty Insurance Company",
-    "arrangement": "Non-fronting",
-    "lineOfBusiness": "Commercial Auto",
-    "version": "2026.01",
-    "status": "Draft",
-    "createdOn": "Oct 27, 2026",
-    "effectiveDate": "",
-    "id": "c3c78865-21d8-4de2-b6da-d92ed69bdf87"
-  },
-  {
-    "productId": "PRD-003",
-    "name": "Test Product",
-    "description": "NA",
-    "carrier": "Southlake Specialty Insurance Company",
-    "arrangement": "Non-fronting",
+    "arrangement": "Fronting",
     "lineOfBusiness": "",
     "version": "2026.01",
-    "status": "Draft",
-    "createdOn": "Oct 28, 2026",
-    "effectiveDate": "",
-    "id": "a5898e28-262d-45b3-b9b7-a1690474ffe0"
-  },
-  {
-    "productId": "PRD-004",
-    "name": "Commercial Trucker Insurance",
-    "description": "NA",
-    "carrier": "Southlake Specialty Insurance Company",
-    "arrangement": "Non-fronting",
-    "lineOfBusiness": "Commercial Auto",
-    "version": "2026.01",
-    "status": "Draft",
-    "createdOn": "Oct 28, 2026",
-    "effectiveDate": "",
-    "id": "06d4fa0d-bb8d-4aae-abd2-0e9e56bfcad4"
+    "status": "Published",
+    "createdOn": "Dec 01, 2026",
+    "effectiveDate": "2026-12-01",
+    "id": "e35a8e04-be22-477d-b846-84dbaf453edf",
+    "activeVersionId": "1f60a001-71bc-4f36-8824-d707d354059f"
   }
 ]

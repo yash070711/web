@@ -1,1 +1,27 @@
-[]
+[
+  {
+    "productRef": "e35a8e04-be22-477d-b846-84dbaf453edf",
+    "productId": "PRD-002",
+    "name": "tEST",
+    "carrier": "Southlake Specialty Insurance Company",
+    "lineOfBusiness": "",
+    "arrangement": "Fronting",
+    "components": [],
+    "accountFactor": null,
+    "comboFactors": [],
+    "territories": [],
+    "ratingStatus": "Pending",
+    "questions": [],
+    "jurisdiction": {
+      "excludedStates": []
+    },
+    "sourceReleaseId": "61c4c0b1-da8c-44b4-a1c2-fc641eb0f835",
+    "sourceVersionId": "1f60a001-71bc-4f36-8824-d707d354059f",
+    "baseVersion": "2026.01",
+    "version": "2026.01-FUT",
+    "organisationId": "ORG-001",
+    "status": "Active",
+    "createdAt": "2026-12-01T10:44:50.672Z",
+    "id": "46bcdd8f-2f1f-48a1-92c4-0f090ed87b13"
+  }
+]
