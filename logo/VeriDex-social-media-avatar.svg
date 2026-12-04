@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="155" height="155" viewBox="145 22 155 155">
+<title>VeriDex social media avatar</title>
+<defs>
+    <linearGradient id="front-ribbon-gradient" gradientUnits="userSpaceOnUse" x1="226.497" y1="426.33" x2="356.644" y2="191.694">
+      <stop offset="0" stop-color="#eb854a" />
+      <stop offset="0.049" stop-color="#e88146" />
+      <stop offset="0.202" stop-color="#de7339" />
+      <stop offset="0.355" stop-color="#d26431" />
+      <stop offset="0.507" stop-color="#c8572a" />
+      <stop offset="0.66" stop-color="#b54724" />
+      <stop offset="0.813" stop-color="#99371f" />
+      <stop offset="0.966" stop-color="#892c1b" />
+      <stop offset="1" stop-color="#852a1a" />
+    </linearGradient>
+    <linearGradient id="lower-bowl-gradient" gradientUnits="userSpaceOnUse" x1="344.749" y1="486.199" x2="556.934" y2="246.481">
+      <stop offset="0" stop-color="#8a2d1c" />
+      <stop offset="0.077" stop-color="#8f301d" />
+      <stop offset="0.179" stop-color="#96351e" />
+      <stop offset="0.281" stop-color="#9f3a21" />
+      <stop offset="0.383" stop-color="#a94023" />
+      <stop offset="0.486" stop-color="#b24524" />
+      <stop offset="0.588" stop-color="#be4e25" />
+      <stop offset="0.69" stop-color="#be4d26" />
+      <stop offset="0.792" stop-color="#a83f22" />
+      <stop offset="0.894" stop-color="#93331d" />
+      <stop offset="0.997" stop-color="#8f311d" />
+      <stop offset="1" stop-color="#8f311d" />
+    </linearGradient>
+    <linearGradient id="upper-bowl-gradient" gradientUnits="userSpaceOnUse" x1="278.208" y1="92.726" x2="582.161" y2="237.063">
+      <stop offset="0" stop-color="#8b2f1c" />
+      <stop offset="0.04" stop-color="#90321d" />
+      <stop offset="0.169" stop-color="#a03b20" />
+      <stop offset="0.298" stop-color="#b14424" />
+      <stop offset="0.427" stop-color="#c14f26" />
+      <stop offset="0.555" stop-color="#cd5e2e" />
+      <stop offset="0.684" stop-color="#d96c34" />
+      <stop offset="0.813" stop-color="#e67d41" />
+      <stop offset="0.941" stop-color="#eb8549" />
+      <stop offset="1" stop-color="#ee894c" />
+    </linearGradient>
+  </defs>
+  
+<g id="avatar">
+<circle id="coral-ring" cx="222.382" cy="99.699" r="75.023" fill="#eb854a"/>
+<circle id="ivory-field" cx="222.382" cy="99.699" r="69.495" fill="#fdf9ee"/>
+<g id="logomark" transform="matrix(0.1908636 0 0 0.1895771 162.484106 47.023293)">
+<path id="left-ribbon" fill="#91321e" d="M 54.81 115.31 H 148.64 L 258.78 283.5 L 219.4 388.14 Z" />
+  
+<path id="front-ribbon" fill="url(#front-ribbon-gradient)" d="M 303.02 214.64 H 399.29 L 250.52 440.21 L 214.63 380.15 C 204.539 354.393 247.352 306.982 258.78 283.5 Z" />
+  
+<path id="lower-bowl" fill="url(#lower-bowl-gradient)" d="M 266.94 115.02 L 437 114.77 C 512.369 113.714 567.888 191.857 571.21 288.85 C 564.408 382.105 489.084 442.068 390 440.55 H 291.82 L 340.48 359.86 C 355.2 362.20 369.43 362.90 385.75 362.9 C 468.41 366.996 492.095 320.054 496.21 269.2 C 496.333 243.236 487.516 217.169 467.27 195.6 C 432.289 186.831 366.001 188.917 309.57 188.54 Z" />
+  
+<path id="upper-bowl" fill="url(#upper-bowl-gradient)" d="M 266.94 115.02 L 437 114.77 C 506.644 113.794 559.339 180.443 569.564 267.1 C 549.263 237.509 517.557 202.732 467.27 195.6 C 432.289 186.831 366.001 188.917 309.57 188.54 Z" />
+
+</g>
+</g>
+</svg>

@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="372" height="280" viewBox="0 0 372 280">
+<title>VeriDex rounded diamonds</title>
+<defs>
+  <clipPath id="artwork-crop">
+    <rect x="31.5" y="40.2" width="310.36" height="216.71"/>
+  </clipPath>
+  <linearGradient id="rust-gradient" gradientUnits="userSpaceOnUse" x1="228.5" y1="0" x2="342.0" y2="0">
+    <stop offset="0.00000" stop-color="#e88546"/>
+    <stop offset="0.11894" stop-color="#e07a43"/>
+    <stop offset="0.27753" stop-color="#ce6b3b"/>
+    <stop offset="0.45374" stop-color="#bd5c32"/>
+    <stop offset="0.62996" stop-color="#af4e2b"/>
+    <stop offset="0.80617" stop-color="#a04025"/>
+    <stop offset="1.00000" stop-color="#8e311a"/>
+  </linearGradient>
+</defs>
+<rect id="page-background" width="372" height="280" fill="#fdf9ee"/>
+<g id="outer-card">
+  <rect x=".7" y="9.5" width="371.2" height="288" rx="18" fill="#e3cbb5" opacity=".11"/>
+  <rect x="2.1" y="11.2" width="368.8" height="288" rx="17" fill="#e3cbb5" opacity=".16"/>
+  <rect x="4.1" y="13.15" width="364.8" height="288" rx="15.4" fill="#ffffff"/>
+</g>
+<rect id="inner-panel" x="27.08" y="36.0" width="318.92" height="227.1" rx="14" fill="#fdf9ee" stroke="#e3d9ce" stroke-width="1.8"/>
+<g id="diamonds" clip-path="url(#artwork-crop)">
+  <path id="pale-diamond" d="M 226.076 203.576 L 293.924 271.424 A 14.250 14.250 0 0 1 293.924 291.576 L 226.076 359.424 A 14.250 14.250 0 0 1 205.924 359.424 L 138.076 291.576 A 14.250 14.250 0 0 1 138.076 271.424 L 205.924 203.576 A 14.250 14.250 0 0 1 226.076 203.576 Z" fill="#faf0e4"/>
+  <path id="gradient-diamond" d="M 320.879 155.669 L 388.941 223.731 A 14.240 14.240 0 0 1 388.941 243.869 L 320.879 311.931 A 14.240 14.240 0 0 1 300.741 311.931 L 232.679 243.869 A 14.240 14.240 0 0 1 232.679 223.731 L 300.741 155.669 A 14.240 14.240 0 0 1 320.879 155.669 Z" fill="url(#rust-gradient)"/>
+  <path id="outlined-diamond" d="M 321.341 95.051 L 388.789 162.499 A 14.370 14.370 0 0 1 388.789 182.821 L 321.341 250.269 A 14.370 14.370 0 0 1 301.019 250.269 L 233.571 182.821 A 14.370 14.370 0 0 1 233.571 162.499 L 301.019 95.051 A 14.370 14.370 0 0 1 321.341 95.051 Z" fill="none" stroke="#f8eee1" stroke-width="3.65"/>
+</g>
+</svg>

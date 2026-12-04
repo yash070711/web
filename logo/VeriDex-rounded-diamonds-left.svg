@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="362" height="265" viewBox="0 0 362 265">
+<title>VeriDex rounded diamonds, lower left</title>
+<defs>
+  <clipPath id="artwork-crop">
+    <rect x="24.78" y="43" width="308.22" height="210.0"/>
+  </clipPath>
+  <linearGradient id="large-diamond-gradient" gradientUnits="userSpaceOnUse" x1="24.65" y1="0" x2="124.09" y2="0">
+    <stop offset="0.00000" stop-color="#ec854b"/>
+    <stop offset="0.08397" stop-color="#e37d44"/>
+    <stop offset="0.23481" stop-color="#d36f3d"/>
+    <stop offset="0.39572" stop-color="#c36134"/>
+    <stop offset="0.55662" stop-color="#b5542e"/>
+    <stop offset="0.71752" stop-color="#a74728"/>
+    <stop offset="0.85831" stop-color="#9b3c23"/>
+    <stop offset="1.00000" stop-color="#91301f"/>
+  </linearGradient>
+  <linearGradient id="small-diamond-gradient" gradientUnits="userSpaceOnUse" x1="128.1" y1="0" x2="179.8" y2="0">
+    <stop offset="0.00000" stop-color="#ed844a"/>
+    <stop offset="0.19149" stop-color="#d7733e"/>
+    <stop offset="0.42360" stop-color="#c05e33"/>
+    <stop offset="0.65571" stop-color="#ac4c2a"/>
+    <stop offset="0.84913" stop-color="#9c3d23"/>
+    <stop offset="1.00000" stop-color="#91341b"/>
+  </linearGradient>
+</defs>
+<rect id="page-background" width="362" height="265" fill="#fdf9ee"/>
+<g id="outer-card">
+  <rect x="-4.6" y="4.8" width="369" height="281" rx="18" fill="#e3cbb5" opacity=".15"/>
+  <rect x="-3.0" y="7.05" width="365.5" height="281" rx="15.4" fill="#ffffff"/>
+</g>
+<rect id="inner-frame" x="19.55" y="30.0" width="318.7" height="227.1" rx="14.0" fill="#fdf9ee" stroke="#e3d9ce" stroke-width="1.8"/>
+<g id="diamonds" clip-path="url(#artwork-crop)">
+  <path id="pale-diamond" d="M 4.437 54.387 L 75.913 125.863 A 10.800 10.800 0 0 1 75.913 141.137 L 4.437 212.613 A 10.800 10.800 0 0 1 -10.837 212.613 L -82.313 141.137 A 10.800 10.800 0 0 1 -82.313 125.863 L -10.837 54.387 A 10.800 10.800 0 0 1 4.437 54.387 Z" fill="#feefda"/>
+  <path id="outlined-diamond" d="M 111.199 175.799 L 169.501 234.101 A 9.050 9.050 0 0 1 169.501 246.899 L 111.199 305.201 A 9.050 9.050 0 0 1 98.401 305.201 L 40.099 246.899 A 9.050 9.050 0 0 1 40.099 234.101 L 98.401 175.799 A 9.050 9.050 0 0 1 111.199 175.799 Z" fill="none" stroke="#e4c4b2" stroke-width="2.2"/>
+  <path id="large-diamond" d="M 57.420 150.390 L 119.780 212.750 A 14.100 14.100 0 0 1 119.780 232.690 L 57.420 295.050 A 14.100 14.100 0 0 1 37.480 295.050 L -24.880 232.690 A 14.100 14.100 0 0 1 -24.880 212.750 L 37.480 150.390 A 14.100 14.100 0 0 1 57.420 150.390 Z" fill="url(#large-diamond-gradient)"/>
+  <path id="small-diamond" d="M 159.289 212.769 L 177.521 231.001 A 7.550 7.550 0 0 1 177.521 241.679 L 159.289 259.911 A 7.550 7.550 0 0 1 148.611 259.911 L 130.379 241.679 A 7.550 7.550 0 0 1 130.379 231.001 L 148.611 212.769 A 7.550 7.550 0 0 1 159.289 212.769 Z" fill="url(#small-diamond-gradient)"/>
+</g>
+</svg>
