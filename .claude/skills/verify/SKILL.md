@@ -26,7 +26,7 @@ Pages: `/index.html` (catalogue), `/create-product.html`, `/product-version.html
 
 - Premiums: step 5 "Try it out" (base rate), step 7 "Final factor preview", step 8 "Try it out" (final premium). The step 8 tester asks the account factor as a typed number.
 - Publish (`#publish`), then "+ New version", publish again, flip the Active switch, check `/distribution.html`.
-- Non-fronting and fronting products (fronting setup is optional), MGU role from the top-bar dropdown.
+- Binding MGA and Program Business products (stored as `Non-fronting` / `Fronting`; Program Business setup is optional), MGU role from the top-bar dropdown.
 
 ## Gotchas
 

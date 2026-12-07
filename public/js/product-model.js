@@ -378,6 +378,11 @@ export const componentIssues = (c) => {
   return issues;
 };
 
+// The names people see for the two arrangements. Records still store 'Fronting' and 'Non-fronting' (the code calls
+// the first one fronting), so products and releases saved earlier keep working.
+const ARRANGEMENT_LABELS = { Fronting: 'Program Business', 'Non-fronting': 'Binding MGA' };
+export const arrangementLabel = (value) => ARRANGEMENT_LABELS[value] ?? value;
+
 // A fronting product is handed to an MGU, so none of its setup is mandatory for the carrier: components, coverage
 // configuration, questions and eligibility rules can all be left empty or unfinished.
 export const isSetupOptional = (product) => product?.arrangement === 'Fronting';

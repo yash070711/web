@@ -6,7 +6,7 @@ export function renderControl(q, suffix = '') {
   switch (q.type) {
     case 'textarea': return `<textarea class="ac-textarea" name="${name}"${req}></textarea>`;
     case 'number': return `<input class="ac-input" type="number" name="${name}"${req}>`;
-    case 'currency': return `<input class="ac-input" type="number" min="0" step="0.01" placeholder="$" name="${name}"${req}>`;
+    case 'currency': return `<input class="ac-input" type="text" data-money="USD" name="${name}"${req}>`;
     case 'date': return `<input class="ac-input" type="date" name="${name}"${req}>`;
     case 'dropdown': return `<select class="ac-select" name="${name}"${req}><option value="">Select…</option>${q.options.map((o) => `<option>${esc(o)}</option>`).join('')}</select>`;
     case 'radio': return `<div class="ac-choices">${q.options.map((o) => `<label class="ac-choice"><input type="radio" name="${name}" value="${esc(o)}"${req}> ${esc(o)}</label>`).join('')}</div>`;

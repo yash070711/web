@@ -12,6 +12,7 @@ import {
   isSetupOptional,
   canMguSetUp,
   lobsOf,
+  arrangementLabel,
 } from './product-model.js';
 import { getRole } from './role.js';
 
@@ -213,7 +214,7 @@ const render = () => {
   el('crumbProduct').textContent = product.name;
   el('crumbVersion').textContent = version.label;
   el('title').textContent = `${product.name} · ${version.label}`;
-  el('subtitle').textContent = `${product.productId} · ${product.carrier} · ${arrangement}`;
+  el('subtitle').textContent = `${product.productId} · ${product.carrier} · ${arrangementLabel(arrangement)}`;
   el('status').textContent = version.status;
   el('saveDraft').hidden = readOnly();
   el('newVersion').hidden = isDist || !readOnly();
@@ -228,7 +229,7 @@ const render = () => {
   if (!components().some((c) => c.id === state.selComp)) state.selComp = components()[0]?.id ?? null;
   const ci = components().findIndex((c) => c.id === state.selComp);
   el('components').innerHTML =
-    (readOnly() ? `<div class="notice-bar"><div class="notice-content"><strong>${isDist ? 'This distributed version is read-only.' : 'This version is published and read-only.'}</strong><p>${isDist ? 'Only the MGU a fronting product was distributed to can set it up.' : 'Create a new version to make changes.'}</p></div></div>` : '') +
+    (readOnly() ? `<div class="notice-bar"><div class="notice-content"><strong>${isDist ? 'This distributed version is read-only.' : 'This version is published and read-only.'}</strong><p>${isDist ? 'Only the MGU a Program Business product was distributed to can set it up.' : 'Create a new version to make changes.'}</p></div></div>` : '') +
     `<div class="ws-cols"><div class="ws-main">
       <section class="comp-switch" aria-label="Components">${components().map(componentTile).join('')}${readOnly() ? '' : '<button type="button" class="comp-add" data-act="add-comp">+ Add component</button>'}</section>
       ${ci >= 0 ? componentEditor(components()[ci], ci) : '<div class="ws-panel"><div class="wiz-note">No components yet. Add your first one — for example “Auto Liability” on Commercial Auto.</div></div>'}

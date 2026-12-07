@@ -349,3 +349,18 @@ test('Plus or Minus belongs to the factor; older rows with different behaviours 
   f.rows.forEach((r) => (r.behavior = 'plus'));
   assert.equal(calc(cfg([f], '0', '5'), answers).applied[0].amount, 0.5);
 });
+
+test('account factor: effective dates', async () => {
+  const { computeAccountFactor, accountFactorProblems, blankFactor, inForce } = await import('../public/js/account-factor-calc.js');
+  const f = { ...blankFactor([{ id: 'd', type: 'question', source: 'product:q' }]), effectiveFrom: '2026-01-01', effectiveTo: '2026-06-30' };
+  f.rows = [{ id: 'r', keys: { d: 'Yes' }, behavior: 'plus', adjustment: '2' }];
+  const cfg = { min: '0', max: '9', factors: [f] };
+  const ans = { 'product:q': 'Yes' };
+  assert.equal(computeAccountFactor(cfg, ans, '2026-03-01').value, 2);
+  assert.equal(computeAccountFactor(cfg, ans, '2026-07-01').value, 1);
+  assert.equal(computeAccountFactor(cfg, ans, '2025-12-31').value, 1);
+  assert.equal(computeAccountFactor(cfg, ans).value, 2);
+  assert.equal(inForce({ effectiveFrom: '', effectiveTo: '' }, '2030-01-01'), true);
+  f.effectiveTo = '2025-01-01';
+  assert.ok(accountFactorProblems(cfg).byKey.get(`${f.id}:to`)?.some((p) => p.level === 'error'));
+});

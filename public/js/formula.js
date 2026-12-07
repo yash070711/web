@@ -222,7 +222,7 @@ export const mountFormula = (host, { getVersion, getForms, readOnly, onChange })
       const f = fieldOptions(d, u.factor, keys, ctx);
       const label = ctx.questions.get(d.source)?.label ?? 'Unavailable question';
       // A number or currency question takes the value itself; its range is found from that.
-      if (isRangeDim(d)) return `<label class="fm-t"><span>${esc(label)} <small>${esc(u.code)}</small></span><input class="el-f num" type="number" min="0" step="any" data-x-cans="${esc(u.code)}|${esc(d.id)}" value="${esc(keys[d.id])}" placeholder="Unanswered" aria-label="${esc(label)}"></label>`;
+      if (isRangeDim(d)) return `<label class="fm-t"><span>${esc(label)} <small>${esc(u.code)}</small></span><input class="el-f num" ${ctx.questions.get(d.source)?.type === 'currency' ? 'type="text" data-money="USD"' : 'type="number"'} min="0" step="any" data-x-cans="${esc(u.code)}|${esc(d.id)}" value="${esc(keys[d.id])}" placeholder="Unanswered" aria-label="${esc(label)}"></label>`;
       return `<label class="fm-t"><span>${esc(label)} <small>${esc(u.code)}</small></span><select class="el-f" data-x-cans="${esc(u.code)}|${esc(d.id)}" aria-label="${esc(label)}"${f.options.length ? '' : ' disabled'}>
         <option value="">${esc(f.waiting || f.empty || 'Unanswered')}</option>${f.options.map((o) => `<option value="${esc(o.value)}"${o.value === keys[d.id] ? ' selected' : ''}>${esc(o.label)}</option>`).join('')}</select></label>`;
     });
@@ -230,7 +230,7 @@ export const mountFormula = (host, { getVersion, getForms, readOnly, onChange })
   };
   const testFields = (cov, p) => {
     const used = usedFactors(cov, p);
-    const base = `<label class="fm-t"><span>${BASE}</span><div class="rt-cell">$<input class="el-f num" type="number" min="0" step="any" data-x-base value="${esc(ui.base)}" placeholder="e.g. 1200" aria-label="Base rate"></div></label>`;
+    const base = `<label class="fm-t"><span>${BASE}</span><div class="rt-cell"><input class="el-f num" type="text" data-money="USD" min="0" step="any" data-x-base value="${esc(ui.base)}" placeholder="e.g. 1200" aria-label="Base rate"></div></label>`;
     return base + used.map((u) => {
       const v = ui.ans[u.code] ?? '';
       if (u.account) {
@@ -240,7 +240,7 @@ export const mountFormula = (host, { getVersion, getForms, readOnly, onChange })
       if (u.combo) return comboTestFields(cov, u);
       const control = u.factor.mode === 'choice'
         ? `<select class="el-f" data-x-ans="${esc(u.code)}" aria-label="${esc(u.label)}"><option value="">Unanswered</option>${u.entry.answers.map((a) => `<option${a === v ? ' selected' : ''}>${esc(a)}</option>`).join('')}</select>`
-        : `<input class="el-f num" type="number" min="0" step="any" data-x-ans="${esc(u.code)}" value="${esc(v)}" placeholder="Unanswered" aria-label="${esc(u.label)}">`;
+        : `<input class="el-f num" ${u.entry?.type === 'currency' ? 'type="text" data-money="USD"' : 'type="number"'} min="0" step="any" data-x-ans="${esc(u.code)}" value="${esc(v)}" placeholder="Unanswered" aria-label="${esc(u.label)}">`;
       return `<label class="fm-t"><span>${esc(u.label)} <small>${esc(u.code)}</small></span>${control}</label>`;
     }).join('');
   };

@@ -28,6 +28,7 @@ import {
 const plural = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 const blank = (v) => v === '' || v == null;
 const validAdj = (v) => !blank(v) && !Number.isNaN(Number(v)) && Number(v) >= 0;
+const dates = (f) => (f.effectiveFrom || f.effectiveTo ? `${f.effectiveFrom || 'any time'} → ${f.effectiveTo || 'no end date'}` : '');
 const sign = (b) => (b === 'minus' ? '−' : '+');
 const fmt = (v) => (blank(v) || Number.isNaN(Number(v)) ? '—' : Number(v).toFixed(2));
 const BEHAVIOR_LABEL = { plus: 'Plus (+)', minus: 'Minus (−)', mixed: 'Mixed' };
@@ -37,7 +38,7 @@ export const mountAccountFactors = (host, { getVersion, getForms, readOnly, onCh
   const root = document.createElement('div');
   host.append(root);
 
-  const ui = { mode: 'single', selected: null, tab: 'values', query: '', answers: {}, multi: new Set(), building: false, note: '', bulk: '' };
+  const ui = { mode: 'single', selected: null, tab: 'values', query: '', answers: {}, multi: new Set(), building: false, note: '', bulk: '', on: '' };
   const $ = (sel) => root.querySelector(sel);
   const config = () => accountOf(getVersion());
   const ctx = () => accountContext(getVersion(), getForms());
@@ -69,7 +70,8 @@ export const mountAccountFactors = (host, { getVersion, getForms, readOnly, onCh
   const tabErr = (f, k) => {
     const p = problems();
     const mine = [...p.byKey].filter(([key]) => key.startsWith(`${f.id}:`)).filter(([, list]) => list.some((x) => x.level === 'error' || x.level === 'mark'));
-    return k === 'name' ? mine.some(([key]) => key === `${f.id}:name`) : mine.some(([key]) => key !== `${f.id}:name`);
+    const onName = (key) => [`${f.id}:name`, `${f.id}:from`, `${f.id}:to`].includes(key);
+    return k === 'name' ? mine.some(([key]) => onName(key)) : mine.some(([key]) => !onName(key));
   };
   const tabButtons = (f) => TABS.map(([k, l], i) => `<button type="button" role="tab" class="fc-tab" data-a-tab="${k}" aria-selected="${ui.tab === k}">${i + 1} · ${l}${tabErr(f, k) ? '<span class="fc-dot" title="Needs attention"></span>' : ''}</button>`).join('');
   const select = (key) => {
@@ -164,9 +166,8 @@ export const mountAccountFactors = (host, { getVersion, getForms, readOnly, onCh
   // The ranges of a number or currency question; each row of the table then picks one of them.
   const rangesBlock = (f, d) => {
     const q = ctx().questions.get(d.source);
-    const cur = q?.type === 'currency' ? '$' : '';
     const rows = d.bands.map((b, i) => {
-      const input = (field, label, extra = '') => `<td><div class="rt-cell">${cur}<input class="el-f num" type="number" min="0" step="any" data-a-band="${field}" data-a-dim="${esc(d.id)}" data-a-b="${esc(b.id)}" data-a-key="${f.id}:band:${b.id}" value="${esc(b[field])}"${extra} aria-label="${label}, range ${i + 1} of ${esc(labelOf(d))}"></div></td>`;
+      const input = (field, label, extra = '') => `<td><div class="rt-cell"><input class="el-f num" ${q?.type === 'currency' ? 'type="text" data-money="USD"' : 'type="number"'} min="0" step="any" data-a-band="${field}" data-a-dim="${esc(d.id)}" data-a-b="${esc(b.id)}" data-a-key="${f.id}:band:${b.id}" value="${esc(b[field])}"${extra} aria-label="${label}, range ${i + 1} of ${esc(labelOf(d))}"></div></td>`;
       return `<tr>${input('min', 'From')}${input('max', 'To', ' placeholder="and above"')}
         <td class="rt-act"><button type="button" class="el-del" data-a-act="delband" data-a-dim="${esc(d.id)}" data-a-b="${esc(b.id)}">Remove</button></td></tr>
         <tr class="rt-msgrow"><td colspan="3" class="rt-msg" data-a-msg="${f.id}:band:${b.id}" hidden></td></tr>`;
@@ -197,6 +198,13 @@ export const mountAccountFactors = (host, { getVersion, getForms, readOnly, onCh
           <div class="rt-msg" data-a-msg="${f.id}:name" hidden></div></div>
         <div class="fc-field"><label for="af-beh">Behaviour of this factor</label>
           <select id="af-beh" class="el-f" data-a-beh>${b === 'mixed' ? '<option value="mixed" selected disabled>Mixed (older setting)</option>' : ''}<option value="plus"${b === 'plus' ? ' selected' : ''}>Plus (+) — its values raise the account factor</option><option value="minus"${b === 'minus' ? ' selected' : ''}>Minus (−) — its values lower the account factor</option></select></div>
+        <div class="fc-fields"><div class="fc-field"><label for="af-from">Effective from</label>
+          <input id="af-from" class="el-f" type="date" data-a-fin="effectiveFrom" data-a-key="${f.id}:from" value="${esc(f.effectiveFrom ?? '')}">
+          <div class="rt-msg" data-a-msg="${f.id}:from" hidden></div></div>
+        <div class="fc-field"><label for="af-to">Effective to</label>
+          <input id="af-to" class="el-f" type="date" data-a-fin="effectiveTo" data-a-key="${f.id}:to" value="${esc(f.effectiveTo ?? '')}"${f.effectiveFrom ? ` min="${esc(f.effectiveFrom)}"` : ''}>
+          <div class="rt-msg" data-a-msg="${f.id}:to" hidden></div></div></div>
+        <p class="rt-note" style="margin:0">Leave Effective from blank if the factor is already in force, and Effective to blank if it has no end date. Outside these dates the factor is ignored.</p>
         <p class="rt-note" style="margin:0">Every value of this factor is ${b === 'minus' ? 'subtracted from' : 'added to'} the total of the other factors when its answers match. Each factor has its own behaviour.</p>`;
     }
     const b = factorBehavior(f);
@@ -247,7 +255,7 @@ export const mountAccountFactors = (host, { getVersion, getForms, readOnly, onCh
     const factors = config().factors;
     const b = (f) => factorBehavior(f);
     const rows = factors.flatMap((f) => [
-      `<tr class="af-grp"><td colspan="3"><strong>${esc(f.name) || 'Untitled factor'}</strong> <span class="muted">${esc(f.dimensions.map(labelOf).join(' + '))}</span></td><td class="num"><span class="el-pill t-${b(f) === 'minus' ? 'warn' : 'ok'}">${esc(BEHAVIOR_LABEL[b(f)])}</span></td></tr>`,
+      `<tr class="af-grp"><td colspan="3"><strong>${esc(f.name) || 'Untitled factor'}</strong> <span class="muted">${esc(f.dimensions.map(labelOf).join(' + '))}${dates(f) ? ` · ${esc(dates(f))}` : ''}</span></td><td class="num"><span class="el-pill t-${b(f) === 'minus' ? 'warn' : 'ok'}">${esc(BEHAVIOR_LABEL[b(f)])}</span></td></tr>`,
       ...f.rows.map((r) => {
         const ok = validAdj(r.adjustment);
         const eff = ok ? `${sign(rowBehavior(f, r))}${Number(r.adjustment).toFixed(2)}` : '—';
@@ -274,12 +282,12 @@ export const mountAccountFactors = (host, { getVersion, getForms, readOnly, onCh
     const c = ctx().questions;
     const out = new Map();
     config().factors.forEach((f) => f.dimensions.forEach((d) => c.has(d.source) && out.set(d.source, c.get(d.source))));
-    return [...out].map(([ref, q]) => ({ ref, label: q.label, options: q.options, range: q.kind === 'range' }));
+    return [...out].map(([ref, q]) => ({ ref, label: q.label, options: q.options, range: q.kind === 'range', currency: q.type === 'currency' }));
   };
   const testResult = () => {
     const cfg = config();
     if (!cfg.factors.length) return '<div class="el-result">Add a factor to preview the result.</div>';
-    const r = computeAccountFactor(cfg, ui.answers);
+    const r = computeAccountFactor(cfg, ui.answers, ui.on);
     const line = (a) => `<tr><td>${esc(a.factor.name || 'Untitled factor')}</td><td class="num"><b>${sign(a.amount < 0 ? 'minus' : 'plus')}${Math.abs(a.amount).toFixed(2)}</b></td></tr>`;
     return `<table class="rt-table"><thead><tr><th>Individual factors</th><th class="num">Amount</th></tr></thead><tbody>
         ${r.applied.map(line).join('') || `<tr><td colspan="2" class="muted">No factor applies to these answers, so the factor is ${BASE_FACTOR.toFixed(2)}.</td></tr>`}
@@ -291,7 +299,8 @@ export const mountAccountFactors = (host, { getVersion, getForms, readOnly, onCh
     const qs = testQuestions();
     $('#af-test').innerHTML = `<div class="el-edh"><h2>Final factor preview</h2><div class="el-meta"><span>Pick sample answers to see how the factors combine.</span></div></div>
       <div class="el-test" style="border-top:0">
-      ${qs.length ? qs.map((q) => `<div class="el-row"><span class="el-kw" style="min-width:0">${esc(q.label)}</span>${q.range ? `<input class="el-f num" type="number" min="0" step="any" data-a-tnum="${esc(q.ref)}" value="${esc(ui.answers[q.ref] ?? '')}" placeholder="Enter a number" aria-label="Sample answer for ${esc(q.label)}">` : ''}${q.options.map((v) => `<button type="button" class="el-chip" data-a-act="tans" data-a-ref="${esc(q.ref)}" data-a-v="${esc(v)}" aria-pressed="${ui.answers[q.ref] === v}">${esc(v)}</button>`).join('')}</div>`).join('') : '<div class="muted">Create a factor to try sample answers.</div>'}
+      <div class="el-row"><span class="el-kw" style="min-width:0">Quote date</span><input class="el-f" type="date" data-a-on value="${esc(ui.on)}" aria-label="Quote date"><span class="muted">Blank = ignore effective dates</span></div>
+      ${qs.length ? qs.map((q) => `<div class="el-row"><span class="el-kw" style="min-width:0">${esc(q.label)}</span>${q.range ? `<input class="el-f num" ${q.currency ? 'type="text" data-money="USD"' : 'type="number"'} min="0" step="any" data-a-tnum="${esc(q.ref)}" value="${esc(ui.answers[q.ref] ?? '')}" placeholder="Enter a number" aria-label="Sample answer for ${esc(q.label)}">` : ''}${q.options.map((v) => `<button type="button" class="el-chip" data-a-act="tans" data-a-ref="${esc(q.ref)}" data-a-v="${esc(v)}" aria-pressed="${ui.answers[q.ref] === v}">${esc(v)}</button>`).join('')}</div>`).join('') : '<div class="muted">Create a factor to try sample answers.</div>'}
       <div id="af-result">${testResult()}</div></div>`;
   };
 
@@ -526,6 +535,11 @@ export const mountAccountFactors = (host, { getVersion, getForms, readOnly, onCh
     if (t.id === 'af-search') {
       ui.query = t.value;
       return renderList();
+    }
+    if (d.aOn !== undefined) {
+      ui.on = t.value;
+      $('#af-result').innerHTML = testResult();
+      return;
     }
     if (d.aBulk !== undefined) {
       ui.bulk = t.value;

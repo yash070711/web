@@ -43,6 +43,7 @@ import {
   newId,
   isSetupOptional,
   canMguSetUp,
+  arrangementLabel,
 } from './product-model.js';
 
 const el = (id) => document.getElementById(id);
@@ -110,7 +111,7 @@ const paintStrip = () => {
   const all = allCoverages(components());
   const done = all.filter((cov) => !coverageIssues(cov, allowedStates()).length).length;
   const optional = setupOptional();
-  el('bulkBar').innerHTML = `<div class="grow"><div class="line"><strong>${done} of ${all.length} coverages complete</strong><span class="muted" style="margin:0">${optional ? 'Optional for a fronting product' : `${all.length - done} to go`}</span></div>
+  el('bulkBar').innerHTML = `<div class="grow"><div class="line"><strong>${done} of ${all.length} coverages complete</strong><span class="muted" style="margin:0">${optional ? 'Optional for a Program Business product' : `${all.length - done} to go`}</span></div>
       <div class="ws-bar" style="height:8px;margin:0"><div id="progressBar" style="width:${all.length ? Math.round((done / all.length) * 100) : 0}%"></div></div></div>
     ${optional ? '' : `<label><input type="checkbox" id="attOnly"${state.attention ? ' checked' : ''}> Show only coverages that need attention</label>`}`;
 };
@@ -149,8 +150,6 @@ const setPath = (path, value) => {
 };
 
 // ---- small renderers ----
-const money = (v) => (v === '' || v == null || Number.isNaN(+v) ? '' : Number(v).toLocaleString('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 }));
-
 const addRowBtn = (path, template, label) =>
   `<button class="action" type="button" data-act="add-row" data-path="${path}" data-row="${esc(JSON.stringify(template))}">+ ${label}</button>`;
 
@@ -169,8 +168,8 @@ const segmented = (path, value, choices) =>
 const overrideControl = (togglePath, minPath, maxPath, o, unit) => {
   const pct = unit === '%';
   const field = (path, value, label) => `<label class="ov-field"><span>${label}</span>
-      <input data-path="${path}" type="number" min="0" ${pct ? 'max="100" step="any"' : 'inputmode="numeric"'} placeholder="${pct ? 'Percent' : 'Amount'}" aria-label="Override ${label.toLowerCase()}" value="${esc(value)}">
-      <span class="fmt" ${pct ? '' : 'data-fmt'}>${pct ? '%' : esc(money(value))}</span></label>`;
+      <input data-path="${path}" ${pct ? 'type="number" max="100" step="any"' : 'type="text" data-money="USD"'} min="0" placeholder="${pct ? 'Percent' : 'Amount'}" aria-label="Override ${label.toLowerCase()}" value="${esc(value)}">
+      ${pct ? '<span class="fmt">%</span>' : ''}</label>`;
   return `<div class="override">
     <label class="switch"><input type="checkbox" data-flag="${togglePath}" data-rerender${o.enabled ? ' checked' : ''}><span class="slider"></span><span class="switch-label">Underwriter can override</span></label>
     ${
@@ -260,8 +259,7 @@ const optionBody = (cov, def, base) => {
     case 'amount':
       return `${amountChips(path, [['$100K', 100000], ['$250K', 250000], ['$500K', 500000], ['$1M', 1000000], ['$2M', 2000000]])}
         <div class="row-line" style="max-width:360px">
-          <input data-path="${path}" type="number" min="0" inputmode="numeric" placeholder="Amount" aria-label="Limit amount" value="${esc(value)}">
-          <span class="fmt" data-fmt>${esc(money(value))}</span>
+          <input data-path="${path}" type="text" data-money="USD" placeholder="Amount" aria-label="Limit amount" value="${esc(value)}">
         </div>
         ${overrideControl(`${base}.limitOverride.enabled`, `${base}.limitOverride.min`, `${base}.limitOverride.max`, cov.limitOverride, '$')}`;
     case 'deductible': {
@@ -271,7 +269,7 @@ const optionBody = (cov, def, base) => {
           <option value="">Select type</option>
           ${DEDUCTIBLE_TYPES.map((t) => `<option${type === t ? ' selected' : ''}>${t}</option>`).join('')}
         </select>
-        ${type === 'Fixed' ? `<input data-path="${path}.value" type="number" min="0" inputmode="numeric" placeholder="Amount" aria-label="Deductible amount" value="${esc(value.value)}"><span class="fmt" data-fmt>${esc(money(value.value))}</span>` : ''}
+        ${type === 'Fixed' ? `<input data-path="${path}.value" type="text" data-money="USD" placeholder="Amount" aria-label="Deductible amount" value="${esc(value.value)}">` : ''}
         ${
           type === 'Percentage'
             ? `<input data-path="${path}.value" type="number" min="0" max="100" step="any" placeholder="Percent" aria-label="Deductible percent" value="${esc(value.value)}"><span class="fmt">%</span>
@@ -591,7 +589,7 @@ const mountPickers = () => {
 // The banner above a read-only view.
 const lockNotice = () => {
   const bar = (title, text) => `<div class="notice-bar"><div class="notice-content"><strong>${title}</strong><p>${text}</p></div></div>`;
-  if (isDist) return canSetUp() ? '' : bar('This distributed version is read-only.', 'Only the MGU a fronting product was distributed to can set it up.');
+  if (isDist) return canSetUp() ? '' : bar('This distributed version is read-only.', 'Only the MGU a Program Business product was distributed to can set it up.');
   return readOnly()
     ? bar('This version is published and read-only.', `Published as release ${esc(state.release?.releaseNumber ?? '')}. Create a new version to make changes.`)
     : '';
@@ -619,7 +617,7 @@ const render = () => {
   el('backStep').href = back;
   el('backBtn').href = back;
   el('title').textContent = `${product.name} · ${version.label}`;
-  el('subtitle').textContent = `${product.productId} · ${product.carrier} · ${arrangementNow()}`;
+  el('subtitle').textContent = `${product.productId} · ${product.carrier} · ${arrangementLabel(arrangementNow())}`;
   el('status').textContent = version.status;
   const step = stepNow();
   el('saveDraft').hidden = readOnly();
@@ -846,8 +844,6 @@ host.addEventListener('input', (event) => {
     markDirty();
   } else if (t.dataset.path && t.type !== 'checkbox') {
     setPath(t.dataset.path, t.value);
-    const fmt = t.parentElement.querySelector('[data-fmt]');
-    if (fmt && t.type === 'number') fmt.textContent = money(t.value);
     refreshJurisdiction(t);
     refreshQuestionPreview(t);
     markDirty();

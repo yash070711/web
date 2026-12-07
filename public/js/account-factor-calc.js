@@ -30,7 +30,13 @@ const same = (a, b) => String(a ?? '').trim().toLowerCase() === String(b ?? '').
 
 // ---- Data ----
 export const blankAccountFactor = () => ({ min: '', max: '', factors: [] });
-export const blankFactor = (dimensions) => ({ id: newId(), name: '', behavior: 'plus', dimensions, rows: [] });
+// effectiveFrom / effectiveTo are 'YYYY-MM-DD' (or blank). Blank From = already in force; blank To = no end date.
+export const blankFactor = (dimensions) => ({ id: newId(), name: '', behavior: 'plus', effectiveFrom: '', effectiveTo: '', dimensions, rows: [] });
+// Is the factor in force on a date ('YYYY-MM-DD')? No date given means the dates are not checked.
+export const inForce = (factor, on) => {
+  if (blank(on)) return true;
+  return (blank(factor.effectiveFrom) || factor.effectiveFrom <= on) && (blank(factor.effectiveTo) || on <= factor.effectiveTo);
+};
 export const blankRow = (factor, keys = {}) => ({ id: newId(), keys, behavior: factor.behavior === 'minus' ? 'minus' : 'plus', adjustment: '' });
 // Factors saved by an earlier condition-based screen have no questions or rows; they are not used any more.
 const usable = (f) => Array.isArray(f?.dimensions) && Array.isArray(f?.rows);
@@ -100,9 +106,9 @@ export const clampFactor = (value, min, max) => {
 
 // answers: { [question ref]: answer }. Returns the consolidated factor and how it was reached. The adjustments are
 // combined first (raw); the limits are applied to that total afterwards (value).
-export const computeAccountFactor = (config, answers) => {
+export const computeAccountFactor = (config, answers, on) => {
   const applied = [];
-  (config?.factors ?? []).filter(usable).forEach((factor) => {
+  (config?.factors ?? []).filter(usable).filter((f) => inForce(f, on)).forEach((factor) => {
     const row = matchingRow(factor, answers);
     if (row) applied.push({ factor, row, amount: rowBehavior(factor, row) === 'minus' ? -num(row.adjustment) : num(row.adjustment) });
   });
@@ -138,6 +144,10 @@ export const accountFactorProblems = (config, ctx = { questions: new Map(), cove
 
   factors.forEach((f) => {
     if (!String(f.name ?? '').trim()) add(f.id, 'name', 'error', 'Enter a name.');
+    const isDate = (v) => /^\d{4}-\d{2}-\d{2}$/.test(v) && !Number.isNaN(Date.parse(v));
+    if (!blank(f.effectiveFrom) && !isDate(f.effectiveFrom)) add(f.id, 'from', 'error', 'Enter a valid effective from date.');
+    if (!blank(f.effectiveTo) && !isDate(f.effectiveTo)) add(f.id, 'to', 'error', 'Enter a valid effective to date.');
+    else if (!blank(f.effectiveFrom) && !blank(f.effectiveTo) && isDate(f.effectiveFrom) && f.effectiveTo < f.effectiveFrom) add(f.id, 'to', 'error', 'The effective to date cannot be before the effective from date.');
     const dims = f.dimensions;
     const rows = f.rows;
     if (!dims.length) add(f.id, 'general', 'error', 'Choose at least one question.');

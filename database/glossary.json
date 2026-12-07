@@ -46,7 +46,7 @@
   {"id":"t45","term":"Distributed version","category":"Distribution","definition":"A full copy of a release made for one organisation."},
   {"id":"t46","term":"Superseded","category":"Distribution","definition":"A distributed version replaced by a newer one for the same organisation."},
   {"id":"t47","term":"Carrier","category":"Distribution","definition":"The insurance company that owns the product and builds it in the studio."},
-  {"id":"t48","term":"Fronting","category":"Distribution","definition":"The carrier issues the policy while an MGU manages the rating and completes the product setup."},
+  {"id":"t48","term":"Program Business","category":"Distribution","definition":"The carrier issues the policy while an MGU manages the rating and completes the product setup."},
   {"id":"t49","term":"MGU","category":"Distribution","definition":"Managing General Underwriter: a partner with delegated underwriting and rating authority."},
   {"id":"t50","term":"MGA","category":"Distribution","definition":"Managing General Agent: a partner that sells and administers policies for a carrier."},
   {"id":"t51","term":"Binding authority","category":"Distribution","definition":"Permission to commit the carrier to cover without further approval."},

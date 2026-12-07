@@ -374,10 +374,10 @@ export const mountRater = (host, { getVersion, getForms, readOnly, onChange }) =
     const pct = b.rateType === 'percent';
     return `<tr data-r-row="${b.id}">
       <td class="rt-n">${i + 1}</td>
-      <td><div class="rt-cell">$<input class="el-f num${cell(probs, 'min')}" type="number" min="0" step="any" data-r-in="min" data-r-band="${b.id}" value="${esc(b.min)}" aria-label="From value, band ${i + 1}"></div></td>
-      <td><div class="rt-cell">$<input class="el-f num${cell(probs, 'max')}" type="number" min="0" step="any" data-r-in="max" data-r-band="${b.id}" value="${esc(b.max)}" placeholder="and above" aria-label="To value, band ${i + 1}"></div></td>
+      <td><div class="rt-cell"><input class="el-f num${cell(probs, 'min')}" type="text" data-money="USD" min="0" step="any" data-r-in="min" data-r-band="${b.id}" value="${esc(b.min)}" aria-label="From value, band ${i + 1}"></div></td>
+      <td><div class="rt-cell"><input class="el-f num${cell(probs, 'max')}" type="text" data-money="USD" min="0" step="any" data-r-in="max" data-r-band="${b.id}" value="${esc(b.max)}" placeholder="and above" aria-label="To value, band ${i + 1}"></div></td>
       <td><select class="el-f" data-r-in="rateType" data-r-band="${b.id}" aria-label="Rate type, band ${i + 1}">${RATE_TYPES.map(([v, l]) => `<option value="${v}"${v === b.rateType ? ' selected' : ''}>${l}</option>`).join('')}</select></td>
-      <td><div class="rt-cell">${pct ? '' : '$'}<input class="el-f num${cell(probs, 'rate')}" type="number" min="0" step="any" data-r-in="rate" data-r-band="${b.id}" value="${esc(b.rate)}" aria-label="Rate, band ${i + 1}">${pct ? '%' : ''}</div></td>
+      <td><div class="rt-cell"><input class="el-f num${cell(probs, 'rate')}" ${pct ? 'type="number"' : 'type="text" data-money="USD"'} min="0" step="any" data-r-in="rate" data-r-band="${b.id}" value="${esc(b.rate)}" aria-label="Rate, band ${i + 1}">${pct ? '%' : ''}</div></td>
       <td class="rt-act"><button type="button" class="el-del" data-r-act="next" data-r-band="${b.id}" title="Add a band that starts where this one ends, with the same rate">Add after</button><button type="button" class="el-del" data-r-act="del" data-r-band="${b.id}">Remove</button></td>
     </tr>
     <tr class="rt-msgrow"><td></td><td colspan="5" class="rt-msg" data-r-msg="${b.id}"${probs.length ? '' : ' hidden'}>${messages(probs)}</td></tr>`;
@@ -407,7 +407,7 @@ export const mountRater = (host, { getVersion, getForms, readOnly, onChange }) =
   const tRow = (r, n, probs, dims, infos) => `<tr data-t-rowwrap="${r.id}">
       <td class="rt-n">${n}</td>
       ${dims.map((d, i) => `<td>${keyControl(r, d, infos[i], probs)}</td>`).join('')}
-      <td><div class="rt-cell">$<input class="el-f num${cell(probs, 'rate')}" type="number" min="0" step="any" data-t-in="rate" data-t-row="${r.id}" value="${esc(r.rate)}" aria-label="Flat rate"></div></td>
+      <td><div class="rt-cell"><input class="el-f num${cell(probs, 'rate')}" type="text" data-money="USD" min="0" step="any" data-t-in="rate" data-t-row="${r.id}" value="${esc(r.rate)}" aria-label="Flat rate"></div></td>
       <td class="rt-act"><button type="button" class="el-del" data-r-act="tdel" data-t-row="${r.id}">Remove</button></td>
     </tr>
     <tr class="rt-msgrow"><td></td><td colspan="${dims.length + 2}" class="rt-msg" data-t-msg="${r.id}"${probs.length ? '' : ' hidden'}>${messages(probs)}</td></tr>`;
@@ -495,7 +495,7 @@ export const mountRater = (host, { getVersion, getForms, readOnly, onChange }) =
 
   const flatPanel = (cov) => `<div class="rt-src">
       <label class="el-h3" for="rt-flat">Base price</label>
-      <div class="rt-cell">$<input id="rt-flat" class="el-f num${num(flatOf(cov).amount) >= 0 ? '' : ' bad'}" type="number" min="0" step="any" data-r-flat value="${esc(flatOf(cov).amount)}" placeholder="e.g. 1,200" aria-label="Base price" style="max-width:200px"></div>
+      <div class="rt-cell"><input id="rt-flat" class="el-f num${num(flatOf(cov).amount) >= 0 ? '' : ' bad'}" type="text" data-money="USD" min="0" step="any" data-r-flat value="${esc(flatOf(cov).amount)}" placeholder="e.g. 1,200" aria-label="Base price" style="max-width:200px"></div>
       <div class="rt-msg" id="rt-flatmsg"${blank(flatOf(cov).amount) || num(flatOf(cov).amount) >= 0 ? ' hidden' : ''}><span class="e">Enter a base price of 0 or more.</span></div>
       <p class="muted" style="margin:0">Every quote on this coverage starts from this price. Add rating factors on the next step, such as radius or vehicle age, and combine them with <b>BaseRate</b> in the premium formula.</p>
     </div>`;
@@ -527,9 +527,9 @@ export const mountRater = (host, { getVersion, getForms, readOnly, onChange }) =
       ${ui.genOpen ? `<div class="rt-import" id="rt-genbox">${genInner(cov)}</div>` : ''}
       <div id="rt-tbl"></div>
       <div class="el-row rt-fill"><span class="el-kw" style="min-width:0">Set every blank rate to</span>
-        $<input class="el-f num" type="number" min="0" step="any" data-t-fill aria-label="Rate for blank rows"><button type="button" class="action" data-r-act="tfill">Apply</button></div>
+        <input class="el-f num" type="text" data-money="USD" min="0" step="any" data-t-fill aria-label="Rate for blank rows"><button type="button" class="action" data-r-act="tfill">Apply</button></div>
       <div class="rt-default"><div class="el-row"><span class="el-kw" style="min-width:0"><b>All other combinations</b></span>
-        <div class="rt-cell">$<input class="el-f num" type="number" min="0" step="any" data-t-default value="${esc(t.defaultRate)}" placeholder="Optional" aria-label="Default flat rate for combinations not listed"></div></div>
+        <div class="rt-cell"><input class="el-f num" type="text" data-money="USD" min="0" step="any" data-t-default value="${esc(t.defaultRate)}" placeholder="Optional" aria-label="Default flat rate for combinations not listed"></div></div>
         <p class="rt-note">Used for any combination that is not in the table. Leave it blank to have no rate there.</p></div>
       <div class="rt-msg" id="rt-gen"${probs.general.length ? '' : ' hidden'}>${messages(probs.general)}</div>
       <div class="rt-foot"><span class="rt-sum" id="rt-sum">${summary(probs, !rowsOf(cov).length && !probs.general.length)}</span></div>`;
@@ -600,7 +600,7 @@ export const mountRater = (host, { getVersion, getForms, readOnly, onChange }) =
       </fieldset>
       ${r.method ? `<div class="el-test"><span class="el-h3">${r.method === 'flat' ? 'Result' : 'Try it out'}</span>
         ${r.method === 'flat' ? '' : `<div class="el-row">
-          ${r.method === 'territory' ? testFields(cov) : `<input class="el-f num" type="number" min="0" step="any" data-r-test value="${esc(ui.test)}" placeholder="Value, e.g. 50000" aria-label="Sample value">`}
+          ${r.method === 'territory' ? testFields(cov) : `<input class="el-f num" type="text" data-money="USD" min="0" step="any" data-r-test value="${esc(ui.test)}" placeholder="Value, e.g. 50000" aria-label="Sample value">`}
         </div>`}
         <div id="rt-testres">${testResult(cov)}</div></div>` : ''}`;
     if (r.method === 'territory') renderTerritoryTable();

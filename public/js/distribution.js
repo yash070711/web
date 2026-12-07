@@ -1,5 +1,5 @@
 import { api } from './api.js';
-import { cloneComponents, cloneQuestions, lobsOf, remapQuestionRefs } from './product-model.js';
+import { allCoverages, cloneComponents, cloneQuestions, lobsOf, remapQuestionRefs } from './product-model.js';
 import { getRole } from './role.js';
 
 const productsApi = api('products');
@@ -26,6 +26,8 @@ const PERMISSIONS = [
   ['canBind', 'Can Bind', 'Bind policies within delegated authority.'],
   ['canEndorse', 'Can Endorse', 'Make permitted policy changes.'],
 ];
+// Any distribution can also give credit: the limit, how often it is billed and the amount reserved.
+const BILLING_CYCLES = ['Daily', 'Weekly', 'Fortnightly', 'Monthly', 'Quarterly', 'Yearly'];
 const STEPS = [
   ['Select product', 'Product and version'],
   ['Choose partner', 'Organisation type and name'],
@@ -52,27 +54,45 @@ const baseTerms = () => ({
   newCommission: '10',
   renewCommission: '5',
   commissionCurrency: 'USD',
+  creditOn: 'No',
+  creditLimit: '',
+  creditCurrency: 'USD',
+  billingCycle: 'Monthly',
+  reserveAmount: '',
 });
+
+// The limits (policy, claim and gross premium) can be one set for every coverage, or one set per coverage.
+const LIMIT_KEYS = ['policyLimit', 'policyCurrency', 'claimAuth', 'claimLimit', 'claimCurrency', 'grossPeriod', 'grossLimit', 'grossCurrency'];
+const pickLimits = (t) => Object.fromEntries(LIMIT_KEYS.map((k) => [k, t[k]]));
+const lower = (value, max) => String(Math.min(+value, +max));
+
+// Hold one set of limits to what the carrier gave the MGU. `lc` has the shape of a distribution's limit fields.
+const clampLimits = (v, lc) => {
+  if (!lc) return v;
+  v.policyLimit = lower(v.policyLimit, lc.policyAuthority.limit);
+  if (lc.policyAuthority.currency) v.policyCurrency = lc.policyAuthority.currency;
+  if (!lc.claimAuthority?.enabled) v.claimAuth = 'No';
+  else if (v.claimAuth === 'Yes' && v.claimLimit !== '') v.claimLimit = lower(v.claimLimit, lc.claimAuthority.limit);
+  v.claimCurrency = lc.claimAuthority?.currency ?? v.claimCurrency;
+  if (lc.grossPremiumLimit.period) v.grossPeriod = lc.grossPremiumLimit.period;
+  v.grossLimit = lower(v.grossLimit, lc.grossPremiumLimit.amount);
+  if (lc.grossPremiumLimit.currency) v.grossCurrency = lc.grossPremiumLimit.currency;
+  return v;
+};
 
 // An MGU can never give a partner more than the carrier gave the MGU: start from the carrier's terms, clamped.
 const termsDefaults = () => {
-  const t = baseTerms();
+  const t = { ...baseTerms(), limitsMode: 'same', cov: {}, covActive: '' };
   const c = cap();
   if (!c) return t;
-  const lower = (value, max) => String(Math.min(+value, +max));
   const da = c.delegatedAuthority ?? {};
   if (c.effectiveFrom > t.from) t.from = c.effectiveFrom;
   t.to = c.effectiveTo ?? '';
-  t.policyLimit = lower(t.policyLimit, c.policyAuthority.limit);
-  t.policyCurrency = c.policyAuthority.currency;
   t.authority = t.authority.filter((a) => da.authorities?.includes(a));
   PERMISSIONS.forEach(([id]) => {
     t[id] = t[id] && Boolean(da[id]);
   });
-  t.claimCurrency = c.claimAuthority?.currency ?? 'USD';
-  t.grossPeriod = c.grossPremiumLimit.period;
-  t.grossLimit = lower(t.grossLimit, c.grossPremiumLimit.amount);
-  t.grossCurrency = c.grossPremiumLimit.currency;
+  clampLimits(t, sharedCap());
   t.commissionType = c.commission.type;
   t.basis = c.commission.basis;
   t.newCommission = lower(t.newCommission, c.commission.newBusiness);
@@ -110,6 +130,45 @@ const cap = () => {
   const id = isMgu ? product()?.mguVersion?.id : null;
   return id ? state.saved.find((s) => s.version?.id === id && !s.distributor) : null;
 };
+// Every place a coverage sits in the selected product (a coverage in two classes counts twice, as it is set up twice).
+const placements = () => {
+  const p = product();
+  const snap = p?.mguVersion ?? p?.release?.snapshot;
+  return (snap?.components ?? []).flatMap((c) =>
+    (c.classes ?? []).flatMap((k) =>
+      (k.coverages ?? []).map((cv) => ({ key: cv.id, coverageId: cv.coverageId, name: cv.name, klass: k.name, component: c.name })),
+    ),
+  );
+};
+const placementLabel = (pl) => `${pl.component} › ${pl.klass} › ${pl.name}`;
+// The limits the carrier gave the MGU for one coverage: its own entry, or the carrier's defaults when it has none.
+const capFor = (key) => {
+  const c = cap();
+  return c ? c.coverageLimits?.find((x) => x.coverageRef === key) ?? c : null;
+};
+// One set of limits for every coverage must fit under the tightest of the carrier's limits (and its defaults).
+const sharedCap = () => {
+  const c = cap();
+  if (!c) return null;
+  const caps = [c, ...placements().map((pl) => capFor(pl.key))];
+  const same = (values) => (new Set(values).size === 1 ? values[0] : undefined);
+  const claimOn = caps.every((x) => x.claimAuthority?.enabled);
+  return {
+    policyAuthority: { limit: Math.min(...caps.map((x) => +x.policyAuthority.limit)), currency: same(caps.map((x) => x.policyAuthority.currency)) },
+    claimAuthority: {
+      enabled: claimOn,
+      limit: claimOn ? Math.min(...caps.map((x) => +x.claimAuthority.limit)) : null,
+      currency: same(caps.map((x) => x.claimAuthority?.currency)),
+    },
+    grossPremiumLimit: {
+      period: same(caps.map((x) => x.grossPremiumLimit.period)),
+      amount: Math.min(...caps.map((x) => +x.grossPremiumLimit.amount)),
+      currency: same(caps.map((x) => x.grossPremiumLimit.currency)),
+    },
+  };
+};
+// The limits of one coverage, made from the defaults the first time they are needed.
+const covTerms = (t, key) => (t.cov[key] ??= clampLimits(pickLimits(t), capFor(key)));
 const refOf = (p) => p.ref ?? p.id;
 const sameDistributor = (v) => (v.distributedBy?.orgId ?? null) === (isMgu ? role.orgId : null);
 // Only a published release can be distributed; the newest one is used.
@@ -120,7 +179,7 @@ const orgTypesFor = (p) => (isMgu ? MGU_TARGETS : p?.arrangement === 'Fronting' 
 const orgAllowed = (o, p = product()) => !orgTypesFor(p) || orgTypesFor(p).includes(o.type);
 const selectedOrgs = () => state.orgs.filter((o) => d().orgs.includes(o.id));
 const currencyOptions = (current, only) => (only ? [only] : CURRENCIES).map((c) => `<option${c === current ? ' selected' : ''}>${c}</option>`).join('');
-const money = (value, currency) => `${currency} ${Number(value).toLocaleString()}`;
+const money = (value, currency) => [currency, Number(value).toLocaleString('en-US')].filter(Boolean).join(' ');
 
 let noticeTimer;
 const toast = (message, kind = 'ok') => {
@@ -164,7 +223,7 @@ const filteredProducts = () => {
 
 const productTable = () => {
   const rows = filteredProducts();
-  if (!state.products.length) return isMgu ? '<div class="wiz-note">Nothing to distribute yet. A product appears here once the carrier has distributed it to you and, for a fronting product, you have completed its setup.</div>' : '<div class="wiz-note">No published products yet. Publish a product version in the Product Catalogue first.</div>';
+  if (!state.products.length) return isMgu ? '<div class="wiz-note">Nothing to distribute yet. A product appears here once the carrier has distributed it to you and, for a Program Business product, you have completed its setup.</div>' : '<div class="wiz-note">No published products yet. Publish a product version in the Product Catalogue first.</div>';
   if (!rows.length) return '<div class="wiz-note">No products match your search and filters.</div>';
   return `<div class="tbl-wrap"><table>
     <thead><tr><th></th><th>Product</th><th>Product ID</th><th>Carrier</th><th>Line of Business</th><th>Version</th><th>Status</th></tr></thead>
@@ -258,7 +317,7 @@ const refreshOrgs = () => {
 
 const renderOrgStep = () => `<div class="section-meta">Step 2 of 3</div>
   <h2>Select organisations</h2>
-  <p class="muted">${isMgu ? 'Select the MGAs, brokers and agents to pass this product on to. Their terms cannot exceed the terms the carrier gave you.' : orgTypesFor(product()) ? 'This is a fronting product: the MGU completes its setup, so it can only be distributed to MGUs.' : 'Select one or more MGUs, MGAs, Brokers and Agents to distribute the product to.'}</p>
+  <p class="muted">${isMgu ? 'Select the MGAs, brokers and agents to pass this product on to. Their terms cannot exceed the terms the carrier gave you.' : orgTypesFor(product()) ? 'This is a Program Business product: the MGU completes its setup, so it can only be distributed to MGUs.' : 'Select one or more MGUs, MGAs, Brokers and Agents to distribute the product to.'}</p>
   <div class="summary-strip">
     <div>Selected product<strong>${esc(product()?.name)}</strong></div>
     <div>Base version<strong>${esc(product()?.version)}</strong></div>
@@ -292,18 +351,110 @@ const ensureOrgTerms = () => {
   if (!orgs.some((o) => o.id === d().active)) d().active = orgs[0]?.id ?? '';
 };
 
+const COV = 'cv_'; // id prefix of the fields for the one coverage being edited
+
+// The three limit boxes. `pre` keeps ids apart between the default boxes and the coverage being edited,
+// and `lc` is the ceiling the carrier gave an MGU (null for the carrier).
+const limitBoxes = (pre, v, lc) => {
+  const claim = v.claimAuth === 'Yes';
+  const claimOn = lc?.claimAuthority?.enabled;
+  const max = (text) => (lc ? `<span class="hint">Up to ${esc(text)} (your limit from the carrier)</span>` : '');
+  return `<div class="cfg-box">
+      <h3>Policy authority</h3>
+      <p class="muted">Set the per-policy limit independently.</p>
+      <div class="fields">
+        <div class="field"><label for="${pre}policyLimit">Per-policy limit *</label><input id="${pre}policyLimit" type="text" data-money="${esc(v.policyCurrency)}" min="0"${lc ? ` max="${+lc.policyAuthority.limit}"` : ''} value="${esc(v.policyLimit)}">${lc ? max(money(lc.policyAuthority.limit, lc.policyAuthority.currency)) : ''}</div>
+        <div class="field"><label for="${pre}policyCurrency">Currency</label><select id="${pre}policyCurrency">${currencyOptions(v.policyCurrency, lc?.policyAuthority.currency)}</select></div>
+      </div>
+    </div>
+
+    <div class="cfg-box">
+      <h3>Claim authority</h3>
+      <p class="muted">Claim authority is separate from policy authority.</p>
+      <div class="field"><label>Does this organisation have claim authority?</label>
+        <div class="radio-row">
+          <label><input type="radio" name="${pre}claimAuth" value="Yes"${claim ? ' checked' : ''}${lc && !claimOn ? ' disabled' : ''}> Yes</label>
+          <label><input type="radio" name="${pre}claimAuth" value="No"${claim ? '' : ' checked'}> No</label>
+        </div>
+      </div>
+      <div class="fields${claim ? '' : ' hidden'}" id="${pre}claimFields" style="margin-top:12px">
+        <div class="field"><label for="${pre}claimLimit">Claim authority limit *</label><input id="${pre}claimLimit" type="text" data-money="${esc(v.claimCurrency)}" min="0"${claimOn ? ` max="${+lc.claimAuthority.limit}"` : ''} value="${esc(v.claimLimit)}">${claimOn ? max(money(lc.claimAuthority.limit, lc.claimAuthority.currency)) : ''}</div>
+        <div class="field"><label for="${pre}claimCurrency">Currency</label><select id="${pre}claimCurrency">${currencyOptions(v.claimCurrency, lc?.claimAuthority?.currency)}</select></div>
+      </div>
+    </div>
+
+    <div class="cfg-box">
+      <h3>Gross premium limit</h3>
+      <p class="muted">Maximum gross premium permitted during the selected period.</p>
+      <div class="fields">
+        <div class="field"><label for="${pre}grossPeriod">Limit period</label><select id="${pre}grossPeriod">${['Month', 'Quarter', 'Year'].filter((p) => !lc?.grossPremiumLimit.period || p === lc.grossPremiumLimit.period).map((p) => `<option${v.grossPeriod === p ? ' selected' : ''}>${p}</option>`).join('')}</select></div>
+        <div class="field"><label for="${pre}grossLimit">Gross premium limit *</label><input id="${pre}grossLimit" type="text" data-money="${esc(v.grossCurrency)}" min="0"${lc ? ` max="${+lc.grossPremiumLimit.amount}"` : ''} value="${esc(v.grossLimit)}">${lc ? max(money(lc.grossPremiumLimit.amount, lc.grossPremiumLimit.currency)) : ''}</div>
+        <div class="field full"><label for="${pre}grossCurrency">Currency</label><select id="${pre}grossCurrency">${currencyOptions(v.grossCurrency, lc?.grossPremiumLimit.currency)}</select></div>
+      </div>
+    </div>`;
+};
+
+const limitsChoice = (byCoverage, count) => `<h3 style="margin-top:18px">Limits</h3>
+  <div class="wiz-options" style="margin-top:8px">
+    <label class="wiz-option${byCoverage ? '' : ' selected'}"><input type="radio" name="limitsMode" value="same"${byCoverage ? '' : ' checked'}><span><strong>Same limits for all coverages</strong><br>One policy, claim and gross premium limit for every coverage.</span></label>
+    <label class="wiz-option${byCoverage ? ' selected' : ''}"><input type="radio" name="limitsMode" value="perCoverage"${byCoverage ? ' checked' : ''}><span><strong>Different limits per coverage</strong><br>Set the limits of each of the ${count} coverages separately.</span></label>
+  </div>
+  ${byCoverage ? '<p class="muted">The limit boxes below are the defaults. Each coverage starts from them; give a coverage limits of its own under “Limits by coverage”.</p>' : ''}`;
+
+// The limits of each coverage: pick a coverage, then edit its three limit boxes.
+const coverageLimits = (t, pls) => {
+  const active = pls.find((pl) => pl.key === t.covActive) ?? pls[0];
+  t.covActive = active.key;
+  const names = pls.map((pl) => pl.name);
+  const chipText = (pl) => (names.filter((n) => n === pl.name).length > 1 ? `${pl.name} · ${pl.klass}` : pl.name);
+  return `<div class="field-group" id="covLimits">
+    <h3>Limits by coverage</h3>
+    <p class="muted">Every coverage starts with the default limits. Change a coverage to give it limits of its own.</p>
+    <div class="chips">${pls.map((pl) => `<button type="button" class="chip${pl.key === active.key ? ' active' : ''}" data-cov="${esc(pl.key)}" title="${esc(placementLabel(pl))}">${esc(chipText(pl))}</button>`).join('')}
+      <button type="button" class="chip" data-cov-all title="Copy these limits to every other coverage">Copy to all others</button>
+      <button type="button" class="chip" data-cov-reset title="Give every coverage the default limits again">Reset all to defaults</button></div>
+    <p class="muted">Limits for <strong>${esc(placementLabel(active))}</strong></p>
+    <div class="cfg-grid">${limitBoxes(COV, covTerms(t, active.key), capFor(active.key))}</div>
+  </div>`;
+};
+
+const creditBox = (t) => {
+  const on = t.creditOn === 'Yes';
+  const money = (id, label, hint = '') => `<div class="field"><label for="${id}">${label} *</label><input id="${id}" type="text" data-money="${esc(t.creditCurrency)}" min="0" value="${esc(t[id])}">${hint ? `<span class="hint">${hint}</span>` : ''}</div>`;
+  return `<div class="cfg-box">
+      <h3>Credit limit</h3>
+      <p class="muted">Choose Yes to give this organisation credit.</p>
+      <div class="field"><label>Does this organisation have a credit limit?</label>
+        <div class="radio-row">
+          <label><input type="radio" name="creditOn" value="Yes"${on ? ' checked' : ''}> Yes</label>
+          <label><input type="radio" name="creditOn" value="No"${on ? '' : ' checked'}> No</label>
+        </div>
+      </div>
+      <div class="fields${on ? '' : ' hidden'}" id="creditFields" style="margin-top:12px">
+        ${money('creditLimit', 'Credit limit')}
+        <div class="field"><label for="billingCycle">Billing cycle</label><select id="billingCycle">${BILLING_CYCLES.map((b) => `<option${t.billingCycle === b ? ' selected' : ''}>${b}</option>`).join('')}</select></div>
+        ${money('reserveAmount', 'Reserve amount', 'Cannot be more than the credit limit.')}
+        <div class="field"><label for="creditCurrency">Currency</label><select id="creditCurrency">${currencyOptions(t.creditCurrency)}</select></div>
+      </div>
+    </div>`;
+};
+
 const termsForm = (t) => {
   const pct = t.commissionType === 'Percentage';
-  const claim = t.claimAuth === 'Yes';
   const c = cap();
   const da = c?.delegatedAuthority ?? {};
   // Under an MGU, anything the carrier did not give the MGU is locked, and numbers show their ceiling.
   const off = (allowed) => (c && !allowed ? ' disabled' : '');
   const max = (text) => (c ? `<span class="hint">Up to ${esc(text)} (your limit from the carrier)</span>` : '');
+  const pls = placements();
+  const byCoverage = t.limitsMode === 'perCoverage' && pls.length > 0;
+  // One set of limits must fit under the MGU's tightest coverage; per coverage, these boxes are only the defaults.
+  const lc = byCoverage ? c : sharedCap();
   return `${c ? '<div class="wiz-note">This product was distributed to you by the carrier. Dates, limits and commission below cannot exceed your own terms.</div>' : ''}<div class="fields">
     <div class="field"><label for="from">Effective from *</label><input id="from" type="date" value="${esc(t.from)}"${c ? ` min="${esc(c.effectiveFrom)}"` : ''}></div>
     <div class="field"><label for="to">Effective to${c?.effectiveTo ? ' *' : ''}</label><input id="to" type="date" value="${esc(t.to)}"${c?.effectiveTo ? ` max="${esc(c.effectiveTo)}"` : ''}><span class="hint">${c?.effectiveTo ? `Cannot be after ${esc(c.effectiveTo)}.` : 'Leave blank for an open-ended assignment.'}</span></div>
   </div>
+  ${pls.length ? limitsChoice(byCoverage, pls.length) : '<p class="muted" style="margin-top:18px"><strong>Limits:</strong> this product version has no coverages yet, so one set of limits applies to the whole product. Pick a product with coverages to set limits per coverage.</p>'}
   <div class="cfg-grid">
     <div class="cfg-box">
       <h3>Delegated authority</h3>
@@ -313,39 +464,7 @@ const termsForm = (t) => {
       ${PERMISSIONS.map(([id, title, s]) => `<label class="check-row"><input type="checkbox" id="${id}"${t[id] ? ' checked' : ''}${off(da[id])}><span><strong>${title}</strong><small>${s}</small></span></label>`).join('')}
     </div>
 
-    <div class="cfg-box">
-      <h3>Policy authority</h3>
-      <p class="muted">Set the per-policy limit independently.</p>
-      <div class="fields">
-        <div class="field"><label for="policyLimit">Per-policy limit *</label><input id="policyLimit" type="number" min="0"${c ? ` max="${+c.policyAuthority.limit}"` : ''} value="${esc(t.policyLimit)}">${c ? max(money(c.policyAuthority.limit, c.policyAuthority.currency)) : ''}</div>
-        <div class="field"><label for="policyCurrency">Currency</label><select id="policyCurrency">${currencyOptions(t.policyCurrency, c?.policyAuthority.currency)}</select></div>
-      </div>
-    </div>
-
-    <div class="cfg-box">
-      <h3>Claim authority</h3>
-      <p class="muted">Claim authority is separate from policy authority.</p>
-      <div class="field"><label>Does this organisation have claim authority?</label>
-        <div class="radio-row">
-          <label><input type="radio" name="claimAuth" value="Yes"${claim ? ' checked' : ''}${off(c?.claimAuthority?.enabled)}> Yes</label>
-          <label><input type="radio" name="claimAuth" value="No"${claim ? '' : ' checked'}> No</label>
-        </div>
-      </div>
-      <div class="fields${claim ? '' : ' hidden'}" id="claimFields" style="margin-top:12px">
-        <div class="field"><label for="claimLimit">Claim authority limit *</label><input id="claimLimit" type="number" min="0"${c?.claimAuthority?.enabled ? ` max="${+c.claimAuthority.limit}"` : ''} value="${esc(t.claimLimit)}">${c?.claimAuthority?.enabled ? max(money(c.claimAuthority.limit, c.claimAuthority.currency)) : ''}</div>
-        <div class="field"><label for="claimCurrency">Currency</label><select id="claimCurrency">${currencyOptions(t.claimCurrency, c?.claimAuthority?.currency)}</select></div>
-      </div>
-    </div>
-
-    <div class="cfg-box">
-      <h3>Gross premium limit</h3>
-      <p class="muted">Maximum gross premium permitted during the selected period.</p>
-      <div class="fields">
-        <div class="field"><label for="grossPeriod">Limit period</label><select id="grossPeriod">${['Month', 'Quarter', 'Year'].filter((v) => !c || v === c.grossPremiumLimit.period).map((v) => `<option${t.grossPeriod === v ? ' selected' : ''}>${v}</option>`).join('')}</select></div>
-        <div class="field"><label for="grossLimit">Gross premium limit *</label><input id="grossLimit" type="number" min="0"${c ? ` max="${+c.grossPremiumLimit.amount}"` : ''} value="${esc(t.grossLimit)}">${c ? max(money(c.grossPremiumLimit.amount, c.grossPremiumLimit.currency)) : ''}</div>
-        <div class="field full"><label for="grossCurrency">Currency</label><select id="grossCurrency">${currencyOptions(t.grossCurrency, c?.grossPremiumLimit.currency)}</select></div>
-      </div>
-    </div>
+    ${limitBoxes('', t, lc)}
 
     <div class="cfg-box">
       <h3>Commission</h3>
@@ -357,8 +476,8 @@ const termsForm = (t) => {
         </div>
       </div>
       <div class="fields" style="margin-top:12px">
-        <div class="field"><label for="newCommission" data-unit>New business (${pct ? '%' : 'amount'})</label><input id="newCommission" type="number" min="0"${c ? ` max="${+c.commission.newBusiness}"` : ''} step=".01" value="${esc(t.newCommission)}">${c ? max(String(c.commission.newBusiness)) : ''}</div>
-        <div class="field"><label for="renewCommission" data-unit>Renewal (${pct ? '%' : 'amount'})</label><input id="renewCommission" type="number" min="0"${c ? ` max="${+c.commission.renewal}"` : ''} step=".01" value="${esc(t.renewCommission)}">${c ? max(String(c.commission.renewal)) : ''}</div>
+        <div class="field"><label for="newCommission" data-unit>New business (${pct ? '%' : 'amount'})</label><input id="newCommission" type="text" data-money="${pct ? '' : esc(t.commissionCurrency)}" min="0"${c ? ` max="${+c.commission.newBusiness}"` : ''} step=".01" value="${esc(t.newCommission)}">${c ? max(String(c.commission.newBusiness)) : ''}</div>
+        <div class="field"><label for="renewCommission" data-unit>Renewal (${pct ? '%' : 'amount'})</label><input id="renewCommission" type="text" data-money="${pct ? '' : esc(t.commissionCurrency)}" min="0"${c ? ` max="${+c.commission.renewal}"` : ''} step=".01" value="${esc(t.renewCommission)}">${c ? max(String(c.commission.renewal)) : ''}</div>
         <div class="field full${pct ? ' hidden' : ''}" id="commissionCurrencyWrap"><label for="commissionCurrency">Amount currency</label><select id="commissionCurrency">${currencyOptions(t.commissionCurrency, c?.commission.currency)}</select></div>
         <div class="field full"><label>Commission basis</label>
           <div class="radio-row">
@@ -368,7 +487,9 @@ const termsForm = (t) => {
         </div>
       </div>
     </div>
-  </div>`;
+    ${creditBox(t)}
+  </div>
+  ${byCoverage ? coverageLimits(t, pls) : ''}`;
 };
 
 const renderConfigStep = () => {
@@ -408,18 +529,33 @@ const renderConfigStep = () => {
   </div>`;
 };
 
+const LIMIT_IDS = ['policyLimit', 'policyCurrency', 'claimLimit', 'claimCurrency', 'grossPeriod', 'grossLimit', 'grossCurrency'];
+// Read one set of limit fields (their ids start with `pre`) into `target`.
+const readLimits = (pre, target) => {
+  LIMIT_IDS.forEach((id) => {
+    target[id] = el(pre + id).value;
+  });
+  const claim = document.querySelector(`#termsForm [name=${pre}claimAuth]:checked`);
+  if (claim) target.claimAuth = claim.value;
+};
+
 // Copy the config form's current values into the terms they were rendered for.
 const collect = () => {
   if (state.page !== 3 || !el('policyLimit')) return;
   const t = terms(state.formKey);
-  ['from', 'to', 'policyLimit', 'policyCurrency', 'claimLimit', 'claimCurrency', 'grossPeriod', 'grossLimit', 'grossCurrency', 'newCommission', 'renewCommission', 'commissionCurrency'].forEach((id) => {
+  ['from', 'to', 'newCommission', 'renewCommission', 'commissionCurrency'].forEach((id) => {
     t[id] = el(id).value;
   });
+  readLimits('', t);
+  ['creditLimit', 'creditCurrency', 'billingCycle', 'reserveAmount'].forEach((id) => {
+    t[id] = el(id).value;
+  });
+  if (el(`${COV}policyLimit`)) readLimits(COV, covTerms(t, t.covActive));
   t.authority = [...document.querySelectorAll('[data-authority]:checked')].map((x) => x.value);
   PERMISSIONS.forEach(([id]) => {
     t[id] = el(id).checked;
   });
-  ['claimAuth', 'commissionType', 'basis'].forEach((name) => {
+  ['commissionType', 'basis', 'creditOn'].forEach((name) => {
     const checked = document.querySelector(`#termsForm [name=${name}]:checked`);
     if (checked) t[name] = checked.value;
   });
@@ -441,32 +577,77 @@ const goPage = (n) => {
 };
 
 // ---- Save ----
+const bad = (x) => x === '' || Number.isNaN(+x) || +x < 0;
+
+// One set of limits: are the numbers filled in?
+const limitProblems = (v, add) => {
+  if (bad(v.policyLimit)) add('Enter a valid policy limit.');
+  if (v.claimAuth === 'Yes' && bad(v.claimLimit)) add('Enter a valid claim authority limit.');
+  if (bad(v.grossLimit)) add('Enter a valid gross premium limit.');
+};
+
+// One set of limits against the limits the carrier gave the MGU (`lc`).
+const ceilingProblems = (v, lc, add) => {
+  const p = lc.policyAuthority;
+  const cl = lc.claimAuthority;
+  const g = lc.grossPremiumLimit;
+  if (+v.policyLimit > +p.limit) add(`Policy limit cannot exceed your own limit of ${money(p.limit, p.currency)}.`);
+  if (p.currency && v.policyCurrency !== p.currency) add(`Policy limit currency must be ${p.currency}, like your own.`);
+  if (v.claimAuth === 'Yes') {
+    if (!cl?.enabled) add('You do not have claim authority to pass on.');
+    else {
+      if (+v.claimLimit > +cl.limit) add(`Claim authority cannot exceed your own limit of ${money(cl.limit, cl.currency)}.`);
+      if (cl.currency && v.claimCurrency !== cl.currency) add(`Claim authority currency must be ${cl.currency}, like your own.`);
+    }
+  }
+  if (+v.grossLimit > +g.amount) add(`Gross premium limit cannot exceed your own limit of ${money(g.amount, g.currency)}.`);
+  if (g.currency && v.grossCurrency !== g.currency) add(`Gross premium currency must be ${g.currency}, like your own.`);
+  if (g.period && v.grossPeriod !== g.period) add(`Gross premium limit period must be ${g.period}, like your own.`);
+};
+
 const validateTerms = (t, prefix = '') => {
   const errors = [];
-  const bad = (x) => x === '' || Number.isNaN(+x) || +x < 0;
   const add = (m) => errors.push(prefix + m);
+  const pls = placements();
+  const byCoverage = t.limitsMode === 'perCoverage' && pls.length > 0;
+  const named = (pl) => (m) => add(`${pl.name} · ${pl.klass}: ${m}`);
   if (!t.from) add('Choose an effective-from date.');
   if (t.to && t.to < t.from) add('Effective-to date must be after effective-from date.');
-  if (bad(t.policyLimit)) add('Enter a valid policy limit.');
   if (t.canBind && !t.authority.includes('Binding')) add('Can Bind requires Binding authority.');
-  if (t.claimAuth === 'Yes' && bad(t.claimLimit)) add('Enter a valid claim authority limit.');
-  if (bad(t.grossLimit)) add('Enter a valid gross premium limit.');
   if (bad(t.newCommission) || bad(t.renewCommission)) add('Enter valid commission values.');
   else if (t.commissionType === 'Percentage' && (+t.newCommission > 100 || +t.renewCommission > 100)) add('Commission percentages cannot exceed 100.');
+  limitProblems(t, add);
+  if (t.creditOn === 'Yes') {
+    if (bad(t.creditLimit) || +t.creditLimit === 0) add('Enter a credit limit above 0.');
+    if (bad(t.reserveAmount)) add('Enter a valid reserve amount.');
+    else if (+t.reserveAmount > +t.creditLimit && +t.creditLimit > 0) add('Reserve amount cannot be more than the credit limit.');
+  }
+  if (byCoverage) {
+    pls.forEach((pl) => {
+      const v = covTerms(t, pl.key);
+      limitProblems(v, named(pl));
+      const lc = capFor(pl.key);
+      if (lc) ceilingProblems(v, lc, named(pl));
+    });
+  }
   const c = cap();
   if (c) {
     const da = c.delegatedAuthority ?? {};
     if (t.from < c.effectiveFrom) add(`Effective-from cannot be before ${c.effectiveFrom}, when your own terms start.`);
     if (c.effectiveTo && (!t.to || t.to > c.effectiveTo)) add(`Effective-to is required and cannot be after ${c.effectiveTo}, when your own terms end.`);
-    if (+t.policyLimit > +c.policyAuthority.limit) add(`Policy limit cannot exceed your own limit of ${money(c.policyAuthority.limit, c.policyAuthority.currency)}.`);
     if (t.authority.some((a) => !da.authorities?.includes(a))) add('Authority cannot include anything you were not given.');
     PERMISSIONS.forEach(([id, title]) => t[id] && !da[id] && add(`${title} is not permitted: you do not have it.`));
-    if (t.claimAuth === 'Yes' && !c.claimAuthority?.enabled) add('You do not have claim authority to pass on.');
-    else if (t.claimAuth === 'Yes' && +t.claimLimit > +c.claimAuthority.limit) add(`Claim authority cannot exceed your own limit of ${money(c.claimAuthority.limit, c.claimAuthority.currency)}.`);
-    if (+t.grossLimit > +c.grossPremiumLimit.amount) add(`Gross premium limit cannot exceed your own limit of ${money(c.grossPremiumLimit.amount, c.grossPremiumLimit.currency)}.`);
     if (+t.newCommission > +c.commission.newBusiness || +t.renewCommission > +c.commission.renewal) add(`Commission cannot exceed your own rates (${c.commission.newBusiness} new, ${c.commission.renewal} renewal).`);
+    // The one set of limits (or the defaults), and, for one set, every coverage the carrier limited separately.
+    ceilingProblems(t, c, add);
+    if (!byCoverage) {
+      pls.forEach((pl) => {
+        const lc = capFor(pl.key);
+        if (lc !== c) ceilingProblems(t, lc, named(pl));
+      });
+    }
   }
-  return errors;
+  return [...new Set(errors)];
 };
 
 const isDifferent = () => selectedOrgs().length > 1 && d().mode === 'different';
@@ -478,42 +659,69 @@ const validate = () => {
   const errors = [];
   if (!d().product) errors.push('Select a product.');
   if (!d().orgs.length) errors.push('Select at least one organisation.');
-  if (selectedOrgs().some((o) => !orgAllowed(o))) errors.push('A fronting product can only be distributed to MGUs.');
+  if (selectedOrgs().some((o) => !orgAllowed(o))) errors.push('A Program Business product can only be distributed to MGUs.');
   if (isDifferent()) termsPerOrg().forEach(([o, t]) => errors.push(...validateTerms(t, `${o.name}: `)));
   else errors.push(...validateTerms(terms('shared')));
   showErrors(errors);
   return !errors.length;
 };
 
-const buildRecord = (p, o, t, batch, mode, version) => ({
-  product: { id: refOf(p), productId: p.productId, name: p.name, version: p.version },
-  // Set when an MGU passes a product on; the carrier's own distributions have neither.
-  distributor: isMgu ? { id: role.orgId, name: role.orgName, type: 'MGU' } : null,
-  parentVersionId: p.mguVersion?.id ?? null,
-  version: { id: version.id, version: version.version },
-  status: 'Active',
-  organisation: { id: o.id, name: o.name, type: o.type },
-  termsMode: mode,
-  batchId: batch,
-  effectiveFrom: t.from,
-  effectiveTo: t.to || null,
-  delegatedAuthority: { authorities: t.authority, canQuote: t.canQuote, canBind: t.canBind, canEndorse: t.canEndorse },
-  policyAuthority: { limit: +t.policyLimit, currency: t.policyCurrency },
+const limitFields = (v) => ({
+  policyAuthority: { limit: +v.policyLimit, currency: v.policyCurrency },
   claimAuthority: {
-    enabled: t.claimAuth === 'Yes',
-    limit: t.claimAuth === 'Yes' ? +t.claimLimit : null,
-    currency: t.claimCurrency,
+    enabled: v.claimAuth === 'Yes',
+    limit: v.claimAuth === 'Yes' ? +v.claimLimit : null,
+    currency: v.claimCurrency,
   },
-  grossPremiumLimit: { period: t.grossPeriod, amount: +t.grossLimit, currency: t.grossCurrency },
-  commission: {
-    type: t.commissionType,
-    basis: t.basis,
-    currency: t.commissionType === 'Amount' ? t.commissionCurrency : null,
-    newBusiness: +t.newCommission,
-    renewal: +t.renewCommission,
-  },
-  savedAt: new Date().toISOString(),
+  grossPremiumLimit: { period: v.grossPeriod, amount: +v.grossLimit, currency: v.grossCurrency },
 });
+
+const buildRecord = (p, o, t, batch, mode, version) => {
+  const source = placements();
+  const byCoverage = t.limitsMode === 'perCoverage' && source.length > 0;
+  // The new version has its own coverage ids, in the same order as the ones the limits were set on.
+  const copies = allCoverages(version.components);
+  if (byCoverage && copies.length !== source.length) throw new Error('The new product version does not match the coverages of the product.');
+  return {
+    product: { id: refOf(p), productId: p.productId, name: p.name, version: p.version },
+    // Set when an MGU passes a product on; the carrier's own distributions have neither.
+    distributor: isMgu ? { id: role.orgId, name: role.orgName, type: 'MGU' } : null,
+    parentVersionId: p.mguVersion?.id ?? null,
+    version: { id: version.id, version: version.version },
+    status: 'Active',
+    organisation: { id: o.id, name: o.name, type: o.type },
+    termsMode: mode,
+    batchId: batch,
+    effectiveFrom: t.from,
+    effectiveTo: t.to || null,
+    delegatedAuthority: { authorities: t.authority, canQuote: t.canQuote, canBind: t.canBind, canEndorse: t.canEndorse },
+    // The defaults. With 'perCoverage', every coverage of the version also has its own limits below.
+    ...limitFields(t),
+    limitsMode: byCoverage ? 'perCoverage' : 'same',
+    coverageLimits: byCoverage
+      ? source.map((pl, i) => ({
+          coverageRef: copies[i].id,
+          coverageId: pl.coverageId,
+          name: pl.name,
+          class: pl.klass,
+          component: pl.component,
+          ...limitFields(covTerms(t, pl.key)),
+        }))
+      : [],
+    creditLimit:
+      t.creditOn === 'Yes'
+        ? { amount: +t.creditLimit, currency: t.creditCurrency, billingCycle: t.billingCycle, reserveAmount: +t.reserveAmount }
+        : null,
+    commission: {
+      type: t.commissionType,
+      basis: t.basis,
+      currency: t.commissionType === 'Amount' ? t.commissionCurrency : null,
+      newBusiness: +t.newCommission,
+      renewal: +t.renewCommission,
+    },
+    savedAt: new Date().toISOString(),
+  };
+};
 
 // Each organisation gets its own snapshot of the product. Redistributing supersedes the previous one.
 const orgSlug = (o) => o.name.replace(/[^a-z0-9]/gi, '').toUpperCase().slice(0, 10);
@@ -602,6 +810,11 @@ const save = async () => {
 // An MGU only sees what it distributed itself; the carrier sees everything.
 const visibleSaved = () => (isMgu ? state.saved.filter((s) => s.distributor?.id === role.orgId) : state.saved);
 
+const limitCell = (s) =>
+  s.limitsMode === 'perCoverage'
+    ? `<strong>By coverage</strong><br><span class="muted">${s.coverageLimits?.length ?? 0} coverages</span>`
+    : esc(money(s.policyAuthority?.limit ?? 0, s.policyAuthority?.currency));
+
 const renderSaved = () => {
   el('saved').innerHTML =
     [...visibleSaved()]
@@ -609,12 +822,12 @@ const renderSaved = () => {
       .map(
         (s) => `<tr>
           <td><strong>${esc(s.product?.name)}</strong><br><span class="muted">Base ${esc(s.product?.version)}</span></td>
-          <td><strong>${esc(s.organisation?.name)}</strong> <span class="badge">${esc(s.organisation?.type)}</span></td>
+          <td><strong>${esc(s.organisation?.name)}</strong> <span class="badge">${esc(s.organisation?.type)}</span>${s.creditLimit ? `<br><span class="muted">Credit ${esc(money(s.creditLimit.amount, s.creditLimit.currency))} · ${esc(s.creditLimit.billingCycle)}${s.creditLimit.reserveAmount == null ? '' : ` · Reserve ${esc(money(s.creditLimit.reserveAmount, s.creditLimit.currency))}`}</span>` : ''}</td>
           <td>${esc(s.distributor?.name ?? 'Carrier')}</td>
           <td>${esc(s.version?.version ?? s.product?.version)}</td>
           <td>${esc(s.effectiveFrom)}</td>
           <td>${esc(s.effectiveTo || 'Open-ended')}</td>
-          <td>${esc(money(s.policyAuthority?.limit ?? 0, s.policyAuthority?.currency))}</td>
+          <td>${limitCell(s)}</td>
           <td><span class="badge">${esc(s.status ?? 'Active')}</span></td>
           <td><button class="mini" type="button" data-delete="${esc(s.id)}" aria-label="Delete distribution">🗑</button></td>
         </tr>`,
@@ -637,6 +850,28 @@ el('stage').addEventListener('click', (event) => {
   if (tab) {
     collect();
     d().active = tab.dataset.tab;
+    return render();
+  }
+  const cov = event.target.closest('[data-cov]');
+  if (cov) {
+    collect();
+    terms(state.formKey).covActive = cov.dataset.cov;
+    return render();
+  }
+  if (event.target.closest('[data-cov-all]')) {
+    collect();
+    const t = terms(state.formKey);
+    const src = covTerms(t, t.covActive);
+    placements().forEach((pl) => {
+      if (pl.key !== t.covActive) t.cov[pl.key] = clampLimits({ ...src }, capFor(pl.key));
+    });
+    toast('Limits copied to all other coverages.');
+    return render();
+  }
+  if (event.target.closest('[data-cov-reset]')) {
+    collect();
+    terms(state.formKey).cov = {};
+    toast('Every coverage now has the default limits.');
     return render();
   }
   if (event.target.closest('[data-copy-all]')) {
@@ -676,7 +911,17 @@ el('stage').addEventListener('input', (event) => {
   }
 });
 
+// Show each amount box in the currency chosen for it. A percentage commission has none.
+const paintCurrencies = () => {
+  const set = (id, code) => el(id) && (el(id).dataset.money = code);
+  ['', COV].forEach((pre) => ['policy', 'claim', 'gross'].forEach((k) => set(`${pre}${k}Limit`, el(`${pre}${k}Currency`)?.value)));
+  ['creditLimit', 'reserveAmount'].forEach((id) => set(id, el('creditCurrency')?.value));
+  const pct = document.querySelector('#termsForm [name=commissionType]:checked')?.value === 'Percentage';
+  ['newCommission', 'renewCommission'].forEach((id) => set(id, pct ? '' : el('commissionCurrency')?.value));
+};
+
 el('stage').addEventListener('change', (event) => {
+  if (/Currency$|^commissionType$/.test(event.target.id || event.target.name)) paintCurrencies();
   const t = event.target;
   if (['pCarrier', 'pLob', 'pStatus'].includes(t.id)) {
     d()[t.id] = t.value;
@@ -695,8 +940,16 @@ el('stage').addEventListener('change', (event) => {
     collect();
     d().mode = t.value;
     render();
-  } else if (t.name === 'claimAuth') {
-    el('claimFields').classList.toggle('hidden', t.value !== 'Yes');
+  } else if (t.name === 'limitsMode') {
+    collect();
+    const tt = terms(state.formKey);
+    tt.limitsMode = t.value;
+    if (t.value === 'perCoverage') tt.cov = {}; // every coverage starts again from the defaults as they are now
+    render();
+  } else if (t.name === 'creditOn') {
+    el('creditFields').classList.toggle('hidden', t.value !== 'Yes');
+  } else if (t.name?.endsWith('claimAuth')) {
+    el(`${t.name.slice(0, -'claimAuth'.length)}claimFields`).classList.toggle('hidden', t.value !== 'Yes');
   } else if (t.name === 'commissionType') {
     const pct = t.value === 'Percentage';
     el('commissionCurrencyWrap').classList.toggle('hidden', pct);
@@ -761,7 +1014,7 @@ const mguProducts = () =>
     }));
 
 if (isMgu) {
-  document.querySelector('.page-header .muted').textContent = `Pass the products the carrier distributed to ${role.orgName} on to MGAs, brokers and agents. Fronting products appear once you have completed their setup.`;
+  document.querySelector('.page-header .muted').textContent = `Pass the products the carrier distributed to ${role.orgName} on to MGAs, brokers and agents. Program Business products appear once you have completed their setup.`;
 }
 (async () => {
   try {

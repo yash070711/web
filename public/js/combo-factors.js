@@ -107,10 +107,9 @@ export const mountComboFactors = (host, { getVersion, getForms, readOnly, onChan
   // The ranges of a number or currency column; each row of the table then picks one of them.
   const rangesBlock = (f, d, ctx, p) => {
     const q = ctx.questions.get(d.source);
-    const cur = q?.type === 'currency' ? '$' : '';
     const rows = d.bands.map((b, i) => {
       const bp = p.byId.get(b.id) ?? [];
-      const input = (field, label, extra = '') => `<td><div class="rt-cell">${cur}<input class="el-f num${cell(bp, field)}" type="number" min="0" step="any" data-k-band="${field}" data-k-dim="${esc(d.id)}" data-k-b="${esc(b.id)}" value="${esc(b[field])}"${extra} aria-label="${label}, range ${i + 1} of ${esc(dimLabel(d, ctx))}"></div></td>`;
+      const input = (field, label, extra = '') => `<td><div class="rt-cell"><input class="el-f num${cell(bp, field)}" ${q?.type === 'currency' ? 'type="text" data-money="USD"' : 'type="number"'} min="0" step="any" data-k-band="${field}" data-k-dim="${esc(d.id)}" data-k-b="${esc(b.id)}" value="${esc(b[field])}"${extra} aria-label="${label}, range ${i + 1} of ${esc(dimLabel(d, ctx))}"></div></td>`;
       return `<tr>${input('min', 'From')}${input('max', 'To', ' placeholder="and above"')}
         <td class="rt-act"><button type="button" class="el-del" data-k-act="delband" data-k-dim="${esc(d.id)}" data-k-b="${esc(b.id)}">Remove</button></td></tr>
         <tr class="rt-msgrow"><td colspan="3" class="rt-msg" data-k-msg="${esc(b.id)}"${bp.length ? '' : ' hidden'}>${messages(bp)}</td></tr>`;

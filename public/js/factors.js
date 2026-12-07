@@ -458,8 +458,8 @@ export const mountFactors = (host, { getVersion, getForms, readOnly, onChange, c
   const rangeRow = (f, b, i, probs, currency) => {
     const width = 5;
     return `<tr data-f-row="${b.id}">
-      <td><div class="rt-cell">${currency ? '$' : ''}<input class="el-f num${cell(probs, 'min')}" type="number" min="0" step="any" data-f-in="min" data-f-row="${b.id}" value="${esc(b.min)}" aria-label="From, range ${i + 1}"></div></td>
-      <td><div class="rt-cell">${currency ? '$' : ''}<input class="el-f num${cell(probs, 'max')}" type="number" min="0" step="any" data-f-in="max" data-f-row="${b.id}" value="${esc(b.max)}" placeholder="and above" aria-label="To, range ${i + 1}"></div></td>
+      <td><div class="rt-cell"><input class="el-f num${cell(probs, 'min')}" ${currency ? 'type="text" data-money="USD"' : 'type="number"'} min="0" step="any" data-f-in="min" data-f-row="${b.id}" value="${esc(b.min)}" aria-label="From, range ${i + 1}"></div></td>
+      <td><div class="rt-cell"><input class="el-f num${cell(probs, 'max')}" ${currency ? 'type="text" data-money="USD"' : 'type="number"'} min="0" step="any" data-f-in="max" data-f-row="${b.id}" value="${esc(b.max)}" placeholder="and above" aria-label="To, range ${i + 1}"></div></td>
       ${valueCell(b, probs, `range ${i + 1}`)}
       ${readsCell(b)}
       <td class="rt-act"><button type="button" class="el-del" data-f-act="next" data-f-row="${b.id}" title="Add a range that starts where this one ends">Add after</button><button type="button" class="el-del" data-f-act="delrow" data-f-row="${b.id}">Remove</button></td>
@@ -499,7 +499,7 @@ export const mountFactors = (host, { getVersion, getForms, readOnly, onChange, c
 
   const testAnswer = (e, f) => {
     if (f.mode === 'choice') return `<select class="el-f" data-f-test aria-label="Sample answer"><option value="">Pick an answer…</option>${e.answers.map((a) => `<option${a === ui.test ? ' selected' : ''}>${esc(a)}</option>`).join('')}</select>`;
-    return `<input class="el-f num" type="number" min="0" step="any" data-f-test value="${esc(ui.test)}" placeholder="e.g. 3" aria-label="Sample answer">`;
+    return `<input class="el-f num" ${e.type === 'currency' ? 'type="text" data-money="USD"' : 'type="number"'} min="0" step="any" data-f-test value="${esc(ui.test)}" placeholder="e.g. 3" aria-label="Sample answer">`;
   };
   const testResult = (e, f) => {
     if (blank(ui.test)) return '<div class="el-result">Pick or enter a sample answer to see its value.</div>';

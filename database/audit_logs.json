@@ -718,5 +718,16 @@
     ],
     "actor": "Admin",
     "role": "Carrier"
+  },
+  {
+    "id": "fa7f5b49-02ba-407b-9c61-46ad0b97fee0",
+    "at": "2026-12-07T05:03:23.931Z",
+    "action": "create",
+    "collection": "product_versions",
+    "recordId": "4cfda314-6933-4aa3-b9dc-121042036998",
+    "recordLabel": "2026.03",
+    "changes": [],
+    "actor": "Admin",
+    "role": "Carrier"
   }
 ]

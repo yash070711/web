@@ -101,7 +101,7 @@ export const eligibilityIssues = (version, acordForms) =>
 
 // ---- Describing and evaluating rules ----
 const opLabel = (q, r) => (OPS[family(q.type)].find((o) => o[0] === r.op) ?? [, ''])[1];
-const fmtVal = (q, v) => (q.type === 'currency' && v !== '' ? `$${Number(v).toLocaleString()}` : Array.isArray(v) ? v.join(', ') : v);
+const fmtVal = (q, v) => (q.type === 'currency' && v !== '' ? `$${Number(v).toLocaleString('en-US')}` : Array.isArray(v) ? v.join(', ') : v);
 const sentence = (q, r) => {
   const f = family(q.type);
   let cond;
@@ -163,9 +163,9 @@ export const valueInputs = (q, r, at = ELIGIBILITY_ATTRS) => {
   }
   if (f === 'date' && (r.op === 'before' || r.op === 'after')) return `<input class="el-f" type="date" ${at.input('value', r)} value="${esc(r.value)}" aria-label="Date">`;
   if (f === 'number') {
-    const pre = q.type === 'currency' ? '$ ' : '';
-    return `${pre}<input class="el-f num" type="number" step="any" ${at.input('value', r)} value="${esc(r.value)}" aria-label="Value">` +
-      (r.op === 'between' ? ` and ${pre}<input class="el-f num" type="number" step="any" ${at.input('value2', r)} value="${esc(r.value2)}" aria-label="Upper value">` : '');
+    const box = q.type === 'currency' ? 'type="text" data-money="USD"' : 'type="number"';
+    return `<input class="el-f num" ${box} step="any" ${at.input('value', r)} value="${esc(r.value)}" aria-label="Value">` +
+      (r.op === 'between' ? ` and <input class="el-f num" ${box} step="any" ${at.input('value2', r)} value="${esc(r.value2)}" aria-label="Upper value">` : '');
   }
   if (f === 'date') return `<input class="el-f num" type="number" min="0" ${at.input('value', r)} value="${esc(r.value)}" aria-label="Years"> years`;
   return `<input class="el-f wide" type="text" ${at.input('value', r)} value="${esc(r.value)}" aria-label="Value">`;

@@ -1,5 +1,5 @@
 import { api } from './api.js';
-import { esc, coverageCount, startNextVersion, activeVersionId, CARRIERS } from './product-model.js';
+import { esc, coverageCount, startNextVersion, activeVersionId, CARRIERS, arrangementLabel } from './product-model.js';
 import { getRole } from './role.js';
 
 const $ = (id) => document.getElementById(id);
@@ -248,7 +248,7 @@ $('rows').addEventListener('change', async (e) => {
 // An MGU sees only what was distributed to its own organisation, and opens it to set up a fronting product.
 function renderMguHome(role) {
   document.querySelector('.page-header h1').textContent = 'My products';
-  document.querySelector('.page-header .muted').textContent = `Products distributed to ${role.orgName}. For a fronting product you set up the components, coverages, questions, eligibility rules and rating.`;
+  document.querySelector('.page-header .muted').textContent = `Products distributed to ${role.orgName}. For a Program Business product you set up the components, coverages, questions, eligibility rules and rating.`;
   $('add-btn').hidden = true;
   document.querySelector('.metrics').hidden = true;
   const mine = state.distributed
@@ -261,7 +261,7 @@ function renderMguHome(role) {
       <td>${esc(v.productId)}</td>
       <td>${esc(v.lineOfBusiness) || '—'}</td>
       <td>${esc(v.version)}</td>
-      <td><span class="badge">${esc(v.arrangement ?? '—')}</span></td>
+      <td><span class="badge">${esc(arrangementLabel(v.arrangement) ?? '—')}</span></td>
       <td>${fronting ? `<span class="badge">${esc(v.ratingStatus === 'Complete' ? 'Setup complete' : v.ratingStatus === 'In progress' ? 'Setup in progress' : 'Needs setup')}</span>` : 'Set up by the carrier'}</td>
       <td><a class="action${fronting && v.ratingStatus !== 'Complete' ? ' primary' : ''}" href="${fronting ? `/product-version.html?dv=${encodeURIComponent(v.id)}` : `/coverage-config.html?dv=${encodeURIComponent(v.id)}&step=2`}">${fronting ? 'Set up product' : 'View'}</a></td>
     </tr>`;
