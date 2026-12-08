@@ -49,7 +49,7 @@ You see a coverage tree on the left and the settings of the selected coverage in
 | Jurisdiction | Tick the states where the coverage is sold. You can also exclude zip codes. | Only the product's states are shown. Zip codes can be ranges, like 33101 to 33199. At least one state must stay on. |
 | Limit | One fixed amount, with quick picks from $100K to $2M. | The underwriter can be allowed to override it between a minimum and a maximum. The limit has to sit inside that range. |
 | Deductible | A fixed amount, a percentage of something, or none. | A percentage needs a basis (Insured Value, Coverage Limit, Claim Amount, Declared Value or Shipment Value) and cannot go over 100. |
-| Taxable | Yes or No. | Required when the section is switched on. |
+| Taxes | Say whether the coverage is taxable (Yes by default). If Yes, the admin builds a table of states with a coverage tax percentage, next to the line of business tax and the total. The line of business tax starts at 0 and can be changed; a change applies to every coverage in the component. | The choice is required when the section is switched on; the table can be left empty. Each state once, 0 to 100 percent. New rows start at 0. The tax API is not connected yet. Tax is not part of the premium. |
 | Premium earn behaviour | Pro rata, short rate, minimum earned or fully earned. | It is a dropdown. If the list of choices changes, you pick again. |
 | Covered risk object types | Vehicle, Driver, Building, Location, Equipment, Cargo, Person or Cyber asset. | Hidden for third party coverages. |
 | Claim behaviour | Loss basis, benefit basis, and how long the insured has to report a claim, in days, weeks or months. | It has an underwriter override switch. Once you start, every field has to be filled. |

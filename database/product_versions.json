@@ -1503,7 +1503,25 @@
                       "message": "Only vehicles garaged in California, Florida, New York, Texas are rated."
                     }
                   ]
-                }
+                },
+                "stateTaxes": [
+                  {
+                    "state": "CA",
+                    "rate": "1.00"
+                  },
+                  {
+                    "state": "FL",
+                    "rate": "1.60"
+                  },
+                  {
+                    "state": "NY",
+                    "rate": "0.40"
+                  },
+                  {
+                    "state": "TX",
+                    "rate": "0.25"
+                  }
+                ]
               },
               {
                 "id": "3f791216-7daa-4e32-b3ee-58070e6cadf2",
@@ -3072,7 +3090,25 @@
                       "message": "There is no physical damage rate below $5,000."
                     }
                   ]
-                }
+                },
+                "stateTaxes": [
+                  {
+                    "state": "CA",
+                    "rate": "1.70"
+                  },
+                  {
+                    "state": "FL",
+                    "rate": "1.70"
+                  },
+                  {
+                    "state": "NY",
+                    "rate": "0.70"
+                  },
+                  {
+                    "state": "TX",
+                    "rate": "0.50"
+                  }
+                ]
               }
             ]
           }
@@ -50323,7 +50359,25 @@
                     }
                   ]
                 },
-                "mandatory": false
+                "mandatory": false,
+                "stateTaxes": [
+                  {
+                    "state": "CA",
+                    "rate": "1.00"
+                  },
+                  {
+                    "state": "FL",
+                    "rate": "1.60"
+                  },
+                  {
+                    "state": "NY",
+                    "rate": "0.40"
+                  },
+                  {
+                    "state": "TX",
+                    "rate": "0.25"
+                  }
+                ]
               },
               {
                 "id": "8b2ee017-5bb9-4a63-8901-113359ac4ffb",
@@ -51907,7 +51961,25 @@
                     }
                   ]
                 },
-                "mandatory": true
+                "mandatory": true,
+                "stateTaxes": [
+                  {
+                    "state": "CA",
+                    "rate": "1.70"
+                  },
+                  {
+                    "state": "FL",
+                    "rate": "1.70"
+                  },
+                  {
+                    "state": "NY",
+                    "rate": "0.70"
+                  },
+                  {
+                    "state": "TX",
+                    "rate": "0.50"
+                  }
+                ]
               }
             ]
           }
@@ -99193,7 +99265,25 @@
                     }
                   ]
                 },
-                "mandatory": false
+                "mandatory": false,
+                "stateTaxes": [
+                  {
+                    "state": "CA",
+                    "rate": "1.00"
+                  },
+                  {
+                    "state": "FL",
+                    "rate": "1.60"
+                  },
+                  {
+                    "state": "NY",
+                    "rate": "0.40"
+                  },
+                  {
+                    "state": "TX",
+                    "rate": "0.25"
+                  }
+                ]
               },
               {
                 "id": "7a0b3981-d921-4f7d-8eb1-8e1261ea83c0",
@@ -100777,7 +100867,25 @@
                     }
                   ]
                 },
-                "mandatory": true
+                "mandatory": true,
+                "stateTaxes": [
+                  {
+                    "state": "CA",
+                    "rate": "1.70"
+                  },
+                  {
+                    "state": "FL",
+                    "rate": "1.70"
+                  },
+                  {
+                    "state": "NY",
+                    "rate": "0.70"
+                  },
+                  {
+                    "state": "TX",
+                    "rate": "0.50"
+                  }
+                ]
               }
             ]
           }
@@ -146507,5 +146615,348 @@
     "publishedAt": null,
     "releaseId": null,
     "id": "4cfda314-6933-4aa3-b9dc-121042036998"
+  },
+  {
+    "productRef": "8f044275-c5bd-49be-9798-b2c3593842ca",
+    "label": "2026.01",
+    "status": "Draft",
+    "components": [
+      {
+        "id": "f8cb16a3-6974-4c93-8b58-297dea40b940",
+        "name": "Test Comp1",
+        "lob": "Commercial Auto",
+        "classes": [
+          {
+            "id": "702abb77-bcf4-4042-8896-c18f3349b691",
+            "classId": "487ca42b-fcb6-467a-8716-978d5abc1db9",
+            "name": "Truck",
+            "coverages": [
+              {
+                "id": "2072ea15-4c81-4da7-896b-3d2585ba7439",
+                "coverageId": "fefd98de-3fa8-41ed-a55c-dc061563f059",
+                "name": "Commercial Auto Liability",
+                "mandatory": false,
+                "taxable": "Yes",
+                "stateTaxes": [
+                  {
+                    "state": "AL",
+                    "rate": "0"
+                  },
+                  {
+                    "state": "AK",
+                    "rate": "0"
+                  },
+                  {
+                    "state": "AZ",
+                    "rate": "0"
+                  },
+                  {
+                    "state": "AR",
+                    "rate": "0"
+                  },
+                  {
+                    "state": "CA",
+                    "rate": "0"
+                  },
+                  {
+                    "state": "CO",
+                    "rate": "0"
+                  },
+                  {
+                    "state": "CT",
+                    "rate": "0"
+                  },
+                  {
+                    "state": "DE",
+                    "rate": "1.65"
+                  },
+                  {
+                    "state": "FL",
+                    "rate": "0.30"
+                  },
+                  {
+                    "state": "GA",
+                    "rate": "0.40"
+                  },
+                  {
+                    "state": "HI",
+                    "rate": "0.75"
+                  },
+                  {
+                    "state": "ID",
+                    "rate": "0.90"
+                  },
+                  {
+                    "state": "IL",
+                    "rate": "1.40"
+                  },
+                  {
+                    "state": "IN",
+                    "rate": "1.00"
+                  },
+                  {
+                    "state": "IA",
+                    "rate": "1.80"
+                  },
+                  {
+                    "state": "KS",
+                    "rate": "1.00"
+                  },
+                  {
+                    "state": "KY",
+                    "rate": "0.35"
+                  },
+                  {
+                    "state": "LA",
+                    "rate": "1.90"
+                  },
+                  {
+                    "state": "ME",
+                    "rate": "1.55"
+                  },
+                  {
+                    "state": "MD",
+                    "rate": "1.35"
+                  },
+                  {
+                    "state": "MA",
+                    "rate": "1.85"
+                  },
+                  {
+                    "state": "MI",
+                    "rate": "0.70"
+                  },
+                  {
+                    "state": "MN",
+                    "rate": "1.25"
+                  },
+                  {
+                    "state": "MS",
+                    "rate": "1.50"
+                  },
+                  {
+                    "state": "MO",
+                    "rate": "1.85"
+                  },
+                  {
+                    "state": "MT",
+                    "rate": "0.40"
+                  },
+                  {
+                    "state": "NE",
+                    "rate": "0.30"
+                  },
+                  {
+                    "state": "NV",
+                    "rate": "2.00"
+                  },
+                  {
+                    "state": "NH",
+                    "rate": "1.55"
+                  },
+                  {
+                    "state": "NJ",
+                    "rate": "2.00"
+                  },
+                  {
+                    "state": "NM",
+                    "rate": "1.05"
+                  },
+                  {
+                    "state": "NY",
+                    "rate": "1.60"
+                  },
+                  {
+                    "state": "NC",
+                    "rate": "1.05"
+                  },
+                  {
+                    "state": "ND",
+                    "rate": "0.30"
+                  },
+                  {
+                    "state": "OH",
+                    "rate": "0.80"
+                  },
+                  {
+                    "state": "OK",
+                    "rate": "1.00"
+                  },
+                  {
+                    "state": "OR",
+                    "rate": "1.45"
+                  },
+                  {
+                    "state": "PA",
+                    "rate": "1.60"
+                  },
+                  {
+                    "state": "RI",
+                    "rate": "0.65"
+                  },
+                  {
+                    "state": "SC",
+                    "rate": "1.65"
+                  },
+                  {
+                    "state": "SD",
+                    "rate": "0.70"
+                  },
+                  {
+                    "state": "TN",
+                    "rate": "1.20"
+                  },
+                  {
+                    "state": "TX",
+                    "rate": "0.55"
+                  },
+                  {
+                    "state": "UT",
+                    "rate": "1.05"
+                  },
+                  {
+                    "state": "VT",
+                    "rate": "1.40"
+                  },
+                  {
+                    "state": "VA",
+                    "rate": "1.85"
+                  },
+                  {
+                    "state": "WA",
+                    "rate": "1.40"
+                  },
+                  {
+                    "state": "WV",
+                    "rate": "1.90"
+                  },
+                  {
+                    "state": "WI",
+                    "rate": "1.55"
+                  },
+                  {
+                    "state": "WY",
+                    "rate": "0.70"
+                  },
+                  {
+                    "state": "DC",
+                    "rate": "0.95"
+                  }
+                ],
+                "configOptions": [
+                  {
+                    "key": "jurisdiction",
+                    "required": true
+                  },
+                  {
+                    "key": "limit",
+                    "required": true
+                  },
+                  {
+                    "key": "deductible",
+                    "required": true
+                  },
+                  {
+                    "key": "taxable",
+                    "required": true
+                  },
+                  {
+                    "key": "premiumEarn",
+                    "required": true
+                  },
+                  {
+                    "key": "claimBehaviour",
+                    "required": true
+                  },
+                  {
+                    "key": "forms",
+                    "required": true
+                  },
+                  {
+                    "key": "documents",
+                    "required": true
+                  }
+                ],
+                "party": "First party",
+                "requires": [],
+                "jurisdiction": {
+                  "excludedStates": [],
+                  "excludedZips": ""
+                },
+                "limit": "500000",
+                "limitOverride": {
+                  "enabled": false,
+                  "min": "",
+                  "max": ""
+                },
+                "deductible": {
+                  "type": "Percentage",
+                  "value": "5",
+                  "basis": "Claim Amount",
+                  "override": {
+                    "enabled": false,
+                    "min": "",
+                    "max": ""
+                  }
+                },
+                "premiumEarnBehaviour": "",
+                "riskObjectTypes": [],
+                "questions": [],
+                "forms": [
+                  {
+                    "formId": "acord-99",
+                    "versionId": "0cc6ea4f-3ba3-486c-a017-8180b718e5a6",
+                    "excluded": []
+                  }
+                ],
+                "documents": [],
+                "claimBehaviour": {
+                  "lossBasis": "",
+                  "benefitBasis": "",
+                  "notice": {
+                    "value": "",
+                    "unit": "days"
+                  },
+                  "override": {
+                    "enabled": false
+                  }
+                },
+                "ratingPlan": null,
+                "rating": {
+                  "method": "",
+                  "valueSource": "",
+                  "value": {
+                    "bands": []
+                  },
+                  "territory": {
+                    "dimensions": [],
+                    "defaultRate": "",
+                    "rows": []
+                  },
+                  "flat": {
+                    "amount": ""
+                  }
+                },
+                "formula": {
+                  "expression": ""
+                },
+                "formsSeeded": true
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "jurisdiction": {
+      "excludedStates": []
+    },
+    "createdAt": "2026-12-08T06:16:59.427Z",
+    "updatedAt": "2026-12-08T06:34:17.538Z",
+    "publishedAt": null,
+    "releaseId": null,
+    "id": "0de4c642-a7c3-481d-afae-b9a09bf92744",
+    "questions": [],
+    "territories": [],
+    "comboFactors": []
   }
 ]

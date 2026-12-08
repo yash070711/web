@@ -12,6 +12,7 @@ import { comboIssues, comboProblems, comboContext } from './combo-factor-calc.js
 import { accountFactorIssues } from './account-factor-calc.js';
 import { mountFormula, formulaIssues } from './formula.js';
 import { getRole } from './role.js';
+import { STATE_NAMES, lobTaxFor, componentLobTax, setComponentLobTax, isTaxRate, totalTax, formatTax, stateTaxProblems } from './state-tax.js';
 import { USES, questionHandle, formHandle, toggleUse, confirmUntick } from './question-uses.js';
 import {
   QUESTION_TYPES,
@@ -241,6 +242,43 @@ const questionPreview = (questions) =>
     .join('');
 
 // The input(s) for one configuration option.
+// Taxes: the admin lists states and the coverage tax for each, and can change the line of business tax.
+const soldStates = (cov) => allowedStates().filter((st) => !(cov.jurisdiction?.excludedStates ?? []).includes(st));
+const componentOf = (cov) => components().find((c) => c.classes.some((k) => k.coverages.includes(cov)));
+const lobNote = (comp, st) => {
+  const api = lobTaxFor(comp?.lob, st);
+  return api !== null && componentLobTax(comp, st) !== api ? `Changed · default ${formatTax(api)}` : '';
+};
+const taxCell = (n) => (n === null ? '—' : formatTax(n));
+const taxMessages = (rows) => stateTaxProblems(rows).map((p) => `<div>${esc(p)}</div>`).join('');
+const taxTable = (cov, base) => {
+  const rows = (cov.stateTaxes ??= []);
+  const path = `${base}.stateTaxes`;
+  const comp = componentOf(cov);
+  const lob = comp?.lob;
+  const sold = soldStates(cov);
+  const used = new Set(rows.map((r) => r.state));
+  const body = rows.map((r, i) => {
+    const lobTax = componentLobTax(comp, r.state);
+    // A saved state the coverage is no longer sold in stays visible so it can be removed.
+    const options = r.state && !sold.includes(r.state) ? [r.state, ...sold] : sold;
+    return `<tr>
+      <td><select class="search-box" data-path="${path}.${i}.state" data-taxstate aria-label="State">
+        <option value="">Select state</option>${options.filter((st) => st === r.state || !used.has(st)).map((st) => `<option value="${st}"${st === r.state ? ' selected' : ''}>${esc(STATE_NAMES[st] ?? st)}${sold.includes(st) ? '' : ' (not sold)'}</option>`).join('')}</select></td>
+      <td>${lobTax === null ? '—' : `<input class="search-box" type="number" min="0" max="100" step="any" data-lobtax="${r.state}" value="${esc(comp.lobTaxes?.[lob]?.[r.state] ?? lobTax)}" aria-label="Line of business tax percent"> %<small class="tax-note" data-lobnote>${lobNote(comp, r.state)}</small>`}</td>
+      <td><input class="search-box" type="number" min="0" max="100" step="any" data-path="${path}.${i}.rate" data-taxrate="${r.state}" value="${esc(r.rate)}" placeholder="e.g. 1.00" aria-label="Coverage tax percent"> %</td>
+      <td class="num" data-taxtotal>${taxCell(totalTax(lobTax, r.rate))}</td>
+      <td class="num"><button type="button" class="ac-icon danger" data-act="del-row" data-path="${path}" data-i="${i}">Remove</button></td></tr>`;
+  }).join('');
+  const left = sold.filter((st) => !used.has(st)).length;
+  return `<div class="ws-sub" style="margin-top:18px">Coverage tax by state</div>
+    <p class="muted" style="margin:4px 0 8px">Add the states where this coverage carries its own tax. ${lob ? `${esc(lob)} tax starts at 0. A change to it applies to every coverage in ${esc(comp.name) || 'this component'}.` : ''}</p>
+    <div class="tax-wrap"><table class="tax-table" data-taxrows="${path}"><thead><tr><th>State</th><th>LOB tax</th><th>Coverage tax</th><th class="num">Total</th><th></th></tr></thead>
+      <tbody>${body || '<tr><td colspan="5" class="muted">No states added yet.</td></tr>'}</tbody></table></div>
+    <div class="tax-msg" data-taxmsg role="status">${taxMessages(rows)}</div>
+    <p style="margin-top:8px">${left ? `${addRowBtn(path, { state: '', rate: '0' }, 'Add state')} <button type="button" class="action" data-act="tax-all" data-id="${esc(cov.id)}">Add all ${left} remaining states</button>` : '<span class="muted">Every state this coverage is sold in is listed.</span>'}</p>`;
+};
+
 const optionBody = (cov, def, base) => {
   const path = `${base}.${def.field}`;
   const value = cov[def.field];
@@ -299,8 +337,10 @@ const optionBody = (cov, def, base) => {
         <label class="switch"><input type="checkbox" data-flag="${path}.override.enabled" data-rerender${value.override.enabled ? ' checked' : ''}><span class="slider"></span><span class="switch-label">${value.override.enabled ? 'Enabled' : 'Disabled'}</span></label>
       </div>`;
     }
-    case 'yesno':
-      return segmented(path, value, [['Yes', 'Yes'], ['No', 'No']]);
+    case 'yesno': {
+      const choice = segmented(path, value, [['Yes', 'Yes'], ['No', 'No']]);
+      return def.key === 'taxable' && value === 'Yes' ? choice + taxTable(cov, base) : choice;
+    }
     case 'select':
       return `<select class="search-box" data-path="${path}" aria-label="${esc(def.label)}" style="max-width:360px">
         <option value="">Select ${esc(def.label.toLowerCase())}</option>
@@ -370,7 +410,7 @@ const copySources = (cov) =>
   );
 
 // Fields that "Copy settings" carries over.
-const COPY_FIELDS = ['party', 'limitOverride', ...CONFIG_OPTIONS.map((o) => o.field)];
+const COPY_FIELDS = ['party', 'limitOverride', 'stateTaxes', ...CONFIG_OPTIONS.map((o) => o.field)];
 
 // ---- Step 2: coverage tree on the left, the selected coverage's settings in tabs on the right ----
 state.selCov = null;
@@ -847,13 +887,34 @@ host.addEventListener('input', (event) => {
     refreshJurisdiction(t);
     refreshQuestionPreview(t);
     markDirty();
+    if (t.dataset.taxrate !== undefined) refreshTaxRow(t, t.dataset.taxrate);
+  } else if (t.dataset.lobtax) {
+    const comp = componentOf(allCoverages(components()).find((c) => c.id === state.selCov));
+    setComponentLobTax(comp, t.dataset.lobtax, t.value);
+    markDirty();
+    refreshTaxRow(t, t.dataset.lobtax);
   }
 });
+
+// Updates one tax row and the messages while typing, without re-rendering.
+const refreshTaxRow = (input, st) => {
+  const row = input.closest('tr');
+  const table = input.closest('[data-taxrows]');
+  const rows = walk(table.dataset.taxrows);
+  const comp = componentOf(allCoverages(components()).find((c) => c.id === state.selCov));
+  row.querySelector('[data-taxtotal]').textContent = taxCell(totalTax(componentLobTax(comp, st), row.querySelector('[data-taxrate]').value));
+  const note = row.querySelector('[data-lobnote]');
+  if (note) note.textContent = lobNote(comp, st);
+  const badLob = input.dataset.lobtax && input.value !== '' && !isTaxRate(input.value);
+  host.querySelector('[data-taxmsg]').innerHTML = taxMessages(rows) + (badLob ? '<div>LOB tax must be from 0 to 100. 0 is used until then.</div>' : '');
+};
 
 host.addEventListener('change', (event) => {
   const t = event.target;
   if (inPicker(t)) return;
-  if (t.dataset.quse) {
+  if (t.dataset.lobtax) {
+    if (!isTaxRate(t.value)) render();
+  } else if (t.dataset.quse) {
     // Ticks say which stages list the question; unticking one also removes what was set up there.
     const handle = questionHandle(walk(t.dataset.quse));
     if (!t.checked && !confirmUntick(handle, t.dataset.use)) {
@@ -899,6 +960,10 @@ host.addEventListener('change', (event) => {
     setPath(t.dataset.path, t.value);
     // Third-party coverages have no risk objects; drop any that were picked.
     if (t.value === 'Third party') setPath(t.dataset.path.replace(/\.party$/, '.riskObjectTypes'), []);
+    markDirty();
+    render();
+  } else if (t.dataset.taxstate !== undefined || t.dataset.path?.endsWith('.taxable')) {
+    setPath(t.dataset.path, t.value);
     markDirty();
     render();
   } else if (t.dataset.path?.endsWith('.deductible.type')) {
@@ -961,7 +1026,13 @@ host.addEventListener('click', (event) => {
   else if (act === 'multi-all') setPath(path, [...optionDef(btn.dataset.key).choices]);
   else if (act === 'multi-none') setPath(path, []);
   else if (act === 'doc-clear') setPath(path, []);
-  else if (act === 'doc-add') walk(path).push({ key: `custom-${newId()}`, name: '', required: true });
+  else if (act === 'tax-all') {
+    const cov = allCoverages(components()).find((x) => x.id === btn.dataset.id);
+    // Blank rows are dropped so the table ends up with exactly one row per state.
+    const rows = cov.stateTaxes.filter((r) => r.state || Number(r.rate));
+    const used = new Set(rows.map((r) => r.state));
+    cov.stateTaxes = [...rows, ...soldStates(cov).filter((st) => !used.has(st)).map((state) => ({ state, rate: '0' }))];
+  } else if (act === 'doc-add') walk(path).push({ key: `custom-${newId()}`, name: '', required: true });
   else if (act === 'copy') {
     const target = allCoverages(components()).find((c) => c.id === btn.dataset.id);
     const source = allCoverages(components()).find((c) => c.id === el(`copy-${btn.dataset.id}`).value);

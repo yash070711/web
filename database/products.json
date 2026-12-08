@@ -26,5 +26,18 @@
     "effectiveDate": "2026-12-01",
     "id": "2013e093-c187-48b7-9251-7c1893b486d8",
     "activeVersionId": "90ef61d5-582a-4f1d-9841-1ee4f94e4c65"
+  },
+  {
+    "productId": "PRD-003",
+    "name": "Test Product",
+    "description": "NA",
+    "carrier": "Southlake Specialty Insurance Company",
+    "arrangement": "Non-fronting",
+    "lineOfBusiness": "Commercial Auto",
+    "version": "2026.01",
+    "status": "Draft",
+    "createdOn": "Dec 08, 2026",
+    "effectiveDate": "",
+    "id": "8f044275-c5bd-49be-9798-b2c3593842ca"
   }
 ]

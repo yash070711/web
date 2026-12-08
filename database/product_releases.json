@@ -1505,7 +1505,25 @@
                         "message": "Only vehicles garaged in California, Florida, New York, Texas are rated."
                       }
                     ]
-                  }
+                  },
+                  "stateTaxes": [
+                    {
+                      "state": "CA",
+                      "rate": "1.00"
+                    },
+                    {
+                      "state": "FL",
+                      "rate": "1.60"
+                    },
+                    {
+                      "state": "NY",
+                      "rate": "0.40"
+                    },
+                    {
+                      "state": "TX",
+                      "rate": "0.25"
+                    }
+                  ]
                 },
                 {
                   "id": "3f791216-7daa-4e32-b3ee-58070e6cadf2",
@@ -3074,7 +3092,25 @@
                         "message": "There is no physical damage rate below $5,000."
                       }
                     ]
-                  }
+                  },
+                  "stateTaxes": [
+                    {
+                      "state": "CA",
+                      "rate": "1.70"
+                    },
+                    {
+                      "state": "FL",
+                      "rate": "1.70"
+                    },
+                    {
+                      "state": "NY",
+                      "rate": "0.70"
+                    },
+                    {
+                      "state": "TX",
+                      "rate": "0.50"
+                    }
+                  ]
                 }
               ]
             }
@@ -50343,7 +50379,25 @@
                       }
                     ]
                   },
-                  "mandatory": false
+                  "mandatory": false,
+                  "stateTaxes": [
+                    {
+                      "state": "CA",
+                      "rate": "1.00"
+                    },
+                    {
+                      "state": "FL",
+                      "rate": "1.60"
+                    },
+                    {
+                      "state": "NY",
+                      "rate": "0.40"
+                    },
+                    {
+                      "state": "TX",
+                      "rate": "0.25"
+                    }
+                  ]
                 },
                 {
                   "id": "8b2ee017-5bb9-4a63-8901-113359ac4ffb",
@@ -51927,7 +51981,25 @@
                       }
                     ]
                   },
-                  "mandatory": true
+                  "mandatory": true,
+                  "stateTaxes": [
+                    {
+                      "state": "CA",
+                      "rate": "1.70"
+                    },
+                    {
+                      "state": "FL",
+                      "rate": "1.70"
+                    },
+                    {
+                      "state": "NY",
+                      "rate": "0.70"
+                    },
+                    {
+                      "state": "TX",
+                      "rate": "0.50"
+                    }
+                  ]
                 }
               ]
             }

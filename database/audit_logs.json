@@ -729,5 +729,71 @@
     "changes": [],
     "actor": "Admin",
     "role": "Carrier"
+  },
+  {
+    "id": "2bf9e30f-fe08-47b7-81a1-8272742268f4",
+    "at": "2026-12-08T06:16:59.452Z",
+    "action": "create",
+    "collection": "products",
+    "recordId": "8f044275-c5bd-49be-9798-b2c3593842ca",
+    "recordLabel": "Test Product",
+    "changes": [],
+    "actor": "Admin",
+    "role": "Carrier"
+  },
+  {
+    "id": "136e7d3b-06a3-425b-a6d3-18f13e0109ed",
+    "at": "2026-12-08T06:16:59.628Z",
+    "action": "create",
+    "collection": "product_versions",
+    "recordId": "0de4c642-a7c3-481d-afae-b9a09bf92744",
+    "recordLabel": "2026.01",
+    "changes": [],
+    "actor": "Admin",
+    "role": "Carrier"
+  },
+  {
+    "id": "0aa916f1-3343-442e-880f-b174627ad518",
+    "at": "2026-12-08T06:17:23.182Z",
+    "action": "update",
+    "collection": "product_versions",
+    "recordId": "0de4c642-a7c3-481d-afae-b9a09bf92744",
+    "recordLabel": "2026.01",
+    "changes": [
+      "components",
+      "updatedAt"
+    ],
+    "actor": "Admin",
+    "role": "Carrier"
+  },
+  {
+    "id": "a4dc949d-81b3-4284-a5e3-1d0af9510159",
+    "at": "2026-12-08T06:17:23.190Z",
+    "action": "update",
+    "collection": "products",
+    "recordId": "8f044275-c5bd-49be-9798-b2c3593842ca",
+    "recordLabel": "Test Product",
+    "changes": [
+      "lineOfBusiness"
+    ],
+    "actor": "Admin",
+    "role": "Carrier"
+  },
+  {
+    "id": "ad088357-6202-48ce-86f8-9cb78203cacd",
+    "at": "2026-12-08T06:34:17.732Z",
+    "action": "update",
+    "collection": "product_versions",
+    "recordId": "0de4c642-a7c3-481d-afae-b9a09bf92744",
+    "recordLabel": "2026.01",
+    "changes": [
+      "components",
+      "updatedAt",
+      "questions",
+      "territories",
+      "comboFactors"
+    ],
+    "actor": "Admin",
+    "role": "Carrier"
   }
 ]

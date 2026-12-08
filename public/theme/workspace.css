@@ -149,3 +149,14 @@ fieldset.plain.el-edb,.el-edb{padding:22px 20px;gap:22px}
 .el-test{padding:18px 20px;gap:12px}
 .el-none{padding:26px}
 @media(max-width:560px){fieldset.plain.el-edb,.el-edb,.el-test,.el-edh{padding-left:14px;padding-right:14px}}
+
+/* Coverage tax by state (Taxes tab) */
+.tax-wrap{max-height:360px;overflow:auto;border:1px solid #dce3eb;border-radius:7px}
+.tax-table{width:100%;min-width:520px;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.tax-table th{position:sticky;top:0;background:#f6f8fa;font-size:10px;text-transform:uppercase;letter-spacing:.07em;color:#66788d;text-align:left;font-weight:600}
+.tax-table th,.tax-table td{padding:7px 10px;border-bottom:1px solid #dce3eb}
+.tax-table .num{text-align:right}
+.tax-table select.search-box{width:100%;min-width:150px;margin:0}
+.tax-table input.search-box{width:100px;margin:0}
+.tax-note{display:block;font-size:10px;color:#9a5b00}
+.tax-msg{color:#c0392b;font-size:11px;margin-top:6px}

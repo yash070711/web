@@ -1,6 +1,7 @@
 // Shared product-structure helpers.
 // Product -> Product Version -> Component (one LOB) -> Class -> Coverage (limits, deductibles,
 // risk-object types, questions, forms, rating plan).
+import { stateTaxProblems } from './state-tax.js';
 
 export const LOBS = ['Commercial Auto', 'General Liability', 'Commercial Property', 'Workers Compensation', 'Cyber'];
 export const CARRIERS = ['Southlake Specialty Insurance Company', 'Futuristic Risk Carrier'];
@@ -79,7 +80,7 @@ export const CONFIG_OPTIONS = [
   { key: 'jurisdiction', label: 'Jurisdiction', kind: 'jurisdiction', field: 'jurisdiction', hint: 'All states and zip codes are included by default — exclude the ones that do not apply.', required: true },
   { key: 'limit', label: 'Limit', kind: 'amount', field: 'limit', hint: 'A single fixed amount.', required: true },
   { key: 'deductible', label: 'Deductible', kind: 'deductible', field: 'deductible', hint: 'Fixed amount, percentage, or none (zero).', required: false },
-  { key: 'taxable', label: 'Taxable', kind: 'yesno', field: 'taxable', hint: 'Is premium on this coverage taxable?', required: true },
+  { key: 'taxable', label: 'Taxes', kind: 'yesno', field: 'taxable', hint: 'Is premium on this coverage taxable?', required: true },
   { key: 'premiumEarn', label: 'Premium earn behaviour', kind: 'select', field: 'premiumEarnBehaviour', choices: [['pro_rata', 'Pro rata'], ['short_rate', 'Short rate'], ['minimum_earned', 'Minimum earned'], ['fully_earned', 'Fully earned']], hint: 'How premium is earned on cancellation or change.', required: true },
   { key: 'riskObjects', label: 'Covered risk-object types', kind: 'multi', field: 'riskObjectTypes', choices: RISK_OBJECT_TYPES, hint: 'What the coverage can be applied to.', required: true },
   { key: 'claimBehaviour', label: 'Claim behaviour', kind: 'claims', field: 'claimBehaviour', hint: 'Loss basis, benefit basis and how soon a claim must be notified.', required: true },
@@ -228,7 +229,8 @@ export const emptyCoverage = (lib) => ({
   forms: [],
   documents: [], // [{ key, required }] from DOCUMENT_GROUPS, or { key: 'custom-...', name, required }
   claimBehaviour: blankClaimBehaviour(),
-  taxable: '',
+  taxable: 'Yes',
+  stateTaxes: [], // coverage tax by state, entered by the admin: [{ state, rate }]
   ratingPlan: null, // attached in the rating phase
   rating: blankRating(),
   formula: { expression: '' }, // premium formula, e.g. BaseRate * RADIUS
@@ -317,7 +319,7 @@ export const coverageIssues = (cov, allowedStates = US_STATES) => {
     switch (def.kind) {
       case 'select':
       case 'yesno':
-        bad = required && !value;
+        bad = (required && !value) || (key === 'taxable' && value === 'Yes' && stateTaxProblems(cov.stateTaxes).length > 0);
         break;
       case 'multi':
         bad = required && !value?.length;
@@ -478,6 +480,8 @@ export const startNextVersion = async (api, productId, versions, from) => {
 // Coverages attached on the Components page only carry identity; fill in the configuration fields on first open.
 // `sync` (drafts) re-reads which options the global coverage currently enables.
 export const hydrateCoverage = (cov, lib, sync = false) => {
+  // Taxable unless someone chose No. Only filled in on versions that can still be edited.
+  if (sync && !cov.taxable) cov.taxable = 'Yes';
   // Older shapes -> current shapes.
   if (cov.limit === undefined && Array.isArray(cov.limits)) {
     const first = cov.limits.find((l) => !blank(l.amount) && !Number.isNaN(+l.amount));
